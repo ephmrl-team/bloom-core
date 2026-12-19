@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: Lint and static security checks
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AGENTS.md length
+        run: test "$(wc -l < AGENTS.md)" -le 75
+
+      - name: File size limits
+        run: ./Scripts/check-file-size.sh
+
+      - name: Security audit
+        run: ./Scripts/security-audit.sh
+
+      - name: SwiftFormat
+        run: |
+          brew install swiftformat
+          swiftformat --lint Sources
+          swiftformat --lint Tests
+
+      - name: SwiftLint
+        run: |
+          brew install swiftlint
+          swiftlint lint --strict
+
+  build-and-test:
+    name: Build and unit tests
+    runs-on: macos-26
+    needs: static-checks
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (macOS)
+        run: |
+          xcodebuild -scheme BloomCore -destination 'platform=macOS' \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build
+
+      - name: Strict concurrency (macOS)
+        run: |
+          xcodebuild -scheme BloomCore -destination 'platform=macOS' \
+            SWIFT_STRICT_CONCURRENCY=complete CODE_SIGNING_ALLOWED=NO build
+
+      - name: Build (iOS generic)
+        run: |
+          xcodebuild -scheme BloomCore -destination 'generic/platform=iOS' \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build
+
+      - name: Unit tests (macOS)
+        run: |
+          xcodebuild -scheme BloomCore -destination 'platform=macOS' \
+            SWIFT_STRICT_CONCURRENCY=complete CODE_SIGNING_ALLOWED=NO test

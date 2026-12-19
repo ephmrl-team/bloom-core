@@ -1,0 +1,31 @@
+# Xcode user state and caches
+.DS_Store
+.build/
+build/
+DerivedData/
+.swiftpm/
+*.xcodeproj/project.xcworkspace/*
+!*.xcodeproj/project.xcworkspace/xcshareddata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+
+# Personal settings
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# Local tooling
+opencode.json
+.opencode/
+.agents/
+skills-lock.json
+
+# Log files
+*.log
+
+# Crash reports
+*.crash
+
+# Binary framework, distributed out of band
+BloomRoot.xcframework
