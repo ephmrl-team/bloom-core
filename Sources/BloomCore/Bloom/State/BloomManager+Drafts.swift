@@ -7,7 +7,7 @@ public extension BloomManager {
         do {
             return try await backend.getDraft(chatID: chatID)
         } catch {
-            Logger.bloom.error("draft load failed: \(error, privacy: .public)")
+            Logger.bloom.error("draft load failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -17,7 +17,7 @@ public extension BloomManager {
         do {
             return try await backend.saveDraft(chatID: chatID, content: content)
         } catch {
-            Logger.bloom.error("draft save failed: \(error, privacy: .public)")
+            Logger.bloom.error("draft save failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -28,7 +28,7 @@ public extension BloomManager {
             try await backend.deleteDraft(chatID: chatID)
             return true
         } catch {
-            Logger.bloom.error("draft delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("draft delete failed: \(error, privacy: .private)")
             return false
         }
     }

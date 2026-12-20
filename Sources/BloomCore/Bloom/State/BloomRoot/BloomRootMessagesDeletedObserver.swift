@@ -22,7 +22,7 @@ final class BloomRootMessagesDeletedObserver: NSObject, ClientMessagesDeletedLis
                 )
                 await MainActor.run { deleted(event) }
             } catch {
-                Logger.bloom.error("messages deleted listener decode failed: \(error, privacy: .public)")
+                Logger.bloom.error("messages deleted listener decode failed: \(error, privacy: .private)")
             }
         }
     }

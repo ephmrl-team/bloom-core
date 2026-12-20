@@ -3,17 +3,17 @@ import Foundation
 
 extension BloomRootClient {
     func createChat(_ request: CreateChatRequest) async throws -> ChatResponse {
-        let data = try await run { client in
+        let data = try await run { client, token in
             let sdkRequest = ClientCreateChatRequest()
             sdkRequest.userID = request.userId
-            return try client.createChat(nil, receiverUser: sdkRequest)
+            return try client.createChat(token, receiverUser: sdkRequest)
         }
         return try await BloomRootJSON.decode(ChatResponse.self, from: data)
     }
 
     func getChatsData() async throws -> Data {
-        try await run { client in
-            try client.getChats(nil)
+        try await run { client, token in
+            try client.getChats(token)
         }
     }
 
@@ -23,27 +23,27 @@ extension BloomRootClient {
     }
 
     func getLocalChats() async throws -> [ChatResponse] {
-        let data = try await run { client in
+        let data = try await run { client, _ in
             try client.getLocalChats()
         }
         return try await BloomRootJSON.decode([ChatResponse].self, from: data)
     }
 
     func setChatMuted(chatID: Int, isMuted: Bool) async throws {
-        _ = try await run { client in
+        _ = try await run { client, token in
             if isMuted {
-                return try client.muteChat(nil, chatID: chatID)
+                return try client.muteChat(token, chatID: chatID)
             }
-            return try client.unmuteChat(nil, chatID: chatID)
+            return try client.unmuteChat(token, chatID: chatID)
         }
     }
 
     func setChatPinned(chatID: Int, isPinned: Bool) async throws {
-        _ = try await run { client in
+        _ = try await run { client, token in
             if isPinned {
-                return try client.pinChat(nil, chatID: chatID)
+                return try client.pinChat(token, chatID: chatID)
             }
-            return try client.unpinChat(nil, chatID: chatID)
+            return try client.unpinChat(token, chatID: chatID)
         }
     }
 

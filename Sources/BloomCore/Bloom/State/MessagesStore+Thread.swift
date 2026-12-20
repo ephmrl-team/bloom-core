@@ -15,7 +15,7 @@ public extension MessagesStore {
             mergeData(with: messages)
             markIncomingAsSeen()
         } catch {
-            Logger.bloom.error("thread load failed: \(error, privacy: .public)")
+            Logger.bloom.error("thread load failed: \(error, privacy: .private)")
         }
     }
 }

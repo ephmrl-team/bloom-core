@@ -24,7 +24,7 @@ public enum PhraseUnlock {
                 localizedReason: reason
             )
         } catch {
-            Logger.bloom.error("phrase unlock failed: \(error.localizedDescription, privacy: .public)")
+            Logger.bloom.error("phrase unlock failed: \(error.localizedDescription, privacy: .private)")
             return false
         }
     }

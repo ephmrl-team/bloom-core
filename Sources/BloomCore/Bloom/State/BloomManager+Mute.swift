@@ -10,7 +10,7 @@ public extension BloomManager {
         do {
             try await backend.setChatMuted(chatID: chatID, isMuted: isMuted)
         } catch {
-            Logger.bloom.error("chat mute failed: \(error, privacy: .public)")
+            Logger.bloom.error("chat mute failed: \(error, privacy: .private)")
             return
         }
 

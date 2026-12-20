@@ -43,7 +43,7 @@ extension MessagesStore {
             replaceData(with: messages)
         } catch {
             loadFailed = true
-            Logger.bloom.error("preview messages load failed: \(error, privacy: .public)")
+            Logger.bloom.error("preview messages load failed: \(error, privacy: .private)")
         }
     }
 
@@ -54,7 +54,7 @@ extension MessagesStore {
             replaceData(with: messages)
             Logger.bloom.info("cached messages loaded: \(messages.count, privacy: .public)")
         } catch {
-            Logger.bloom.error("cached messages load failed: \(error, privacy: .public)")
+            Logger.bloom.error("cached messages load failed: \(error, privacy: .private)")
         }
     }
 
@@ -69,7 +69,7 @@ extension MessagesStore {
                 loadFailed = true
             }
             hasMore = data.count >= 20
-            Logger.bloom.error("load failed: \(error, privacy: .public) \(self.data.count, privacy: .public)")
+            Logger.bloom.error("load failed: \(error, privacy: .private) \(self.data.count, privacy: .public)")
         }
     }
 
@@ -81,7 +81,7 @@ extension MessagesStore {
             let messages = try await backend.syncMessages(chatID: chatID, afterID: newestID)
             mergeData(with: messages)
         } catch {
-            Logger.bloom.error("messages sync failed: \(error, privacy: .public)")
+            Logger.bloom.error("messages sync failed: \(error, privacy: .private)")
         }
     }
 
@@ -193,7 +193,7 @@ extension MessagesStore {
                 onMessageSent?(chatID, lastNew)
             }
         } catch {
-            Logger.bloom.error("messages sync failed: \(error, privacy: .public)")
+            Logger.bloom.error("messages sync failed: \(error, privacy: .private)")
         }
     }
 }

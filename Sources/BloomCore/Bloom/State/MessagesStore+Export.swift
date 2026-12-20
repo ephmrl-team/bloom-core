@@ -27,7 +27,7 @@ extension MessagesStore {
             do {
                 page = try await backend.messages(chatID: chatID, beforeID: beforeID, sourceType: "auto")
             } catch {
-                Logger.bloom.error("export page failed: \(error, privacy: .public)")
+                Logger.bloom.error("export page failed: \(error, privacy: .private)")
                 return nil
             }
             guard let oldest = insert(page, into: &items, known: &known), page.count >= 20 else {

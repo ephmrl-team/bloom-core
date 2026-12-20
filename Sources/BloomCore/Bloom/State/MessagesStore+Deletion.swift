@@ -18,7 +18,7 @@ public extension MessagesStore {
             applyDeletion(messageIDs: event.messageIds.isEmpty ? [id] : event.messageIds)
             return true
         } catch {
-            Logger.bloom.error("message delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("message delete failed: \(error, privacy: .private)")
             return false
         }
     }

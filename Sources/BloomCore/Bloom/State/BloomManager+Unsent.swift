@@ -7,7 +7,7 @@ public extension BloomManager {
         do {
             return try await backend.getUnsentMessages(chatID: chatID)
         } catch {
-            Logger.bloom.error("unsent messages load failed: \(error, privacy: .public)")
+            Logger.bloom.error("unsent messages load failed: \(error, privacy: .private)")
             return []
         }
     }
@@ -18,7 +18,7 @@ public extension BloomManager {
             try await backend.deleteUnsentMessage(id: id)
             return true
         } catch {
-            Logger.bloom.error("unsent message delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("unsent message delete failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -27,7 +27,7 @@ public extension BloomManager {
         do {
             return try await backend.resendUnsentMessage(id: id)
         } catch {
-            Logger.bloom.error("unsent message resend failed: \(error, privacy: .public)")
+            Logger.bloom.error("unsent message resend failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -36,7 +36,7 @@ public extension BloomManager {
         do {
             return try await backend.resendUnsentMessages(chatID: chatID)
         } catch {
-            Logger.bloom.error("unsent messages resend failed: \(error, privacy: .public)")
+            Logger.bloom.error("unsent messages resend failed: \(error, privacy: .private)")
             return nil
         }
     }

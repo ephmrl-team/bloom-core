@@ -20,7 +20,7 @@ extension BloomManager {
             if isPinLimitError(error) {
                 isPinLimitReached = true
             } else {
-                Logger.bloom.error("chat pin failed: \(error, privacy: .public)")
+                Logger.bloom.error("chat pin failed: \(error, privacy: .private)")
             }
             return
         }

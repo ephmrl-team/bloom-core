@@ -9,7 +9,7 @@ public extension BloomManager {
         do {
             try await backend.openChat(chatID: id)
         } catch {
-            Logger.bloom.error("open chat failed: \(error, privacy: .public)")
+            Logger.bloom.error("open chat failed: \(error, privacy: .private)")
         }
     }
 
@@ -19,7 +19,7 @@ public extension BloomManager {
         do {
             try await backend.closeChat(chatID: id)
         } catch {
-            Logger.bloom.error("close chat failed: \(error, privacy: .public)")
+            Logger.bloom.error("close chat failed: \(error, privacy: .private)")
         }
     }
 

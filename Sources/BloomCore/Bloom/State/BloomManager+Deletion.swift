@@ -14,7 +14,7 @@ public extension BloomManager {
             }
             return true
         } catch {
-            Logger.bloom.error("chat delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("chat delete failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -26,7 +26,7 @@ public extension BloomManager {
             applyDeletion(event, fallbackChatID: chatID, fallbackMessageIDs: [messageID])
             return true
         } catch {
-            Logger.bloom.error("message delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("message delete failed: \(error, privacy: .private)")
             return false
         }
     }

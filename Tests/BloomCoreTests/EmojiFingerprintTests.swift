@@ -86,19 +86,16 @@ struct EmojiFingerprintTests {
 
     @Test("Trust store moves unverified to verified to changed")
     func trustStore() {
-        let suite = "EmojiFingerprintTests"
-        guard let defaults = UserDefaults(suiteName: suite) else {
-            Issue.record("Could not create a test defaults suite")
-            return
-        }
-        defaults.removePersistentDomain(forName: suite)
-
-        let store = FingerprintTrustStore(defaults: defaults)
+        let storage = MemoryFingerprintTrustStorage()
+        let store = FingerprintTrustStore(storage: storage)
         #expect(store.status(for: "user_1", currentHex: "aaa") == .unverified)
         store.markVerified(userID: "user_1", hex: "aaa")
         #expect(store.status(for: "user_1", currentHex: "aaa") == .verified)
         #expect(store.status(for: "user_1", currentHex: "bbb") == .changed)
         store.reset(userID: "user_1")
+        #expect(store.status(for: "user_1", currentHex: "aaa") == .unverified)
+        store.markVerified(userID: "user_1", hex: "aaa")
+        store.clearAll()
         #expect(store.status(for: "user_1", currentHex: "aaa") == .unverified)
     }
 
@@ -130,5 +127,21 @@ struct EmojiFingerprintTests {
             ),
             chatFingerprint: fingerprint
         )
+    }
+}
+
+private final class MemoryFingerprintTrustStorage: FingerprintTrustStorage {
+    private var records: [String: String] = [:]
+
+    func load() -> [String: String] {
+        records
+    }
+
+    func save(_ records: [String: String]) {
+        self.records = records
+    }
+
+    func clear() {
+        records = [:]
     }
 }

@@ -7,15 +7,15 @@ extension BloomRootClient {
         beforeID: Int = 0,
         sourceType: String = "auto"
     ) async throws -> [DecryptedMessageWithReply] {
-        let data = try await run { client in
-            try client.loadMessagesJSON(nil, sourceType: sourceType, chatID: chatID, beforeID: beforeID)
+        let data = try await run { client, token in
+            try client.loadMessagesJSON(token, sourceType: sourceType, chatID: chatID, beforeID: beforeID)
         }
         return try await BloomRootJSON.decode([DecryptedMessageWithReply].self, from: data)
     }
 
     func syncMessages(chatID: Int, afterID: Int = 0) async throws -> [DecryptedMessageWithReply] {
-        let data = try await run { client in
-            try client.syncMessagesJSON(nil, chatID: chatID, afterID: afterID)
+        let data = try await run { client, token in
+            try client.syncMessagesJSON(token, chatID: chatID, afterID: afterID)
         }
         return try await BloomRootJSON.decode([DecryptedMessageWithReply].self, from: data)
     }
@@ -27,9 +27,9 @@ extension BloomRootClient {
         afterID: Int = 0,
         count: Int = 100
     ) async throws -> [DecryptedMessageWithReply] {
-        let data = try await run { client in
+        let data = try await run { client, token in
             try client.loadThreadMessages(
-                nil,
+                token,
                 chatID: chatID,
                 messageID: messageID,
                 beforeID: beforeID,
@@ -45,9 +45,9 @@ extension BloomRootClient {
             data: JSONEncoder().encode(messageIDs),
             encoding: .utf8
         ) ?? "[]"
-        _ = try await run { client in
+        _ = try await run { client, token in
             try client.markMessagesSeenJSON(
-                nil,
+                token,
                 chatID: chatID,
                 messageIDsJSON: messageIDsJSON
             )
@@ -60,9 +60,9 @@ extension BloomRootClient {
         content: String,
         clientMessageID: String
     ) async throws -> DecryptedMessageWithReply {
-        let data = try await run { client in
+        let data = try await run { client, token in
             try client.sendMessage(
-                withClientID: nil,
+                withClientID: token,
                 chatID: chatID,
                 replyToID: replyToID,
                 content: content,

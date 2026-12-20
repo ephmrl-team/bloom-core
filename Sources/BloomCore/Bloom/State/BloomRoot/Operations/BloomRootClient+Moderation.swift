@@ -8,33 +8,33 @@ import Foundation
 
 extension BloomRootClient {
     func blockUser(userID: String) async throws {
-        _ = try await run { client in
-            try client.blockUser(nil, userID: userID)
+        _ = try await run { client, token in
+            try client.blockUser(token, userID: userID)
         }
     }
 
     func unblockUser(userID: String) async throws {
-        _ = try await run { client in
-            try client.unblockUser(nil, userID: userID)
+        _ = try await run { client, token in
+            try client.unblockUser(token, userID: userID)
         }
     }
 
     func isUserBlocked(userID: String) async throws -> Bool {
-        let data = try await run { client in
-            try client.isUserBlocked(nil, userID: userID)
+        let data = try await run { client, token in
+            try client.isUserBlocked(token, userID: userID)
         }
         return try await BloomRootJSON.decode(UserBlockState.self, from: data).isBlocked
     }
 
     func reportUser(userID: String, reason: String) async throws {
-        _ = try await run { client in
-            try client.reportUserReason(nil, userID: userID, reason: reason)
+        _ = try await run { client, token in
+            try client.reportUserReason(token, userID: userID, reason: reason)
         }
     }
 
     func deleteAccount() async throws {
-        _ = try await run { client in
-            try client.deleteAccount(nil)
+        _ = try await run { client, token in
+            try client.deleteAccount(token)
         }
     }
 }

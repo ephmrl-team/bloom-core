@@ -28,7 +28,7 @@ public extension BloomManager {
                     environment: PushNotificationCoordinator.shared.environment
                 )
             } catch {
-                Logger.bloom.error("push token registration failed: \(error, privacy: .public)")
+                Logger.bloom.error("push token registration failed: \(error, privacy: .private)")
             }
         }
     }
@@ -39,7 +39,7 @@ public extension BloomManager {
         do {
             try await backend.unregisterPushToken(token: token)
         } catch {
-            Logger.bloom.error("push token unregistration failed: \(error, privacy: .public)")
+            Logger.bloom.error("push token unregistration failed: \(error, privacy: .private)")
         }
     }
 }

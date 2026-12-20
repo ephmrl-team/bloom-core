@@ -19,7 +19,7 @@ final class BloomRootTypingObserver: NSObject, ClientTypingListenerProtocol, @un
                 let event = try await BloomRootJSON.decode(TypingUpdateEvent.self, from: typingJSON)
                 await MainActor.run { update(event) }
             } catch {
-                Logger.bloom.error("typing listener decode failed: \(error, privacy: .public)")
+                Logger.bloom.error("typing listener decode failed: \(error, privacy: .private)")
             }
         }
     }

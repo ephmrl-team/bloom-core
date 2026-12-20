@@ -35,12 +35,12 @@ final class BloomRootAPI: BloomAPI {
 
     func bloomRootMemory() async -> BloomRootMemory {
         do {
-            return try await client.run { client in
+            return try await client.run { client, _ in
                 let data = try client.memoryUsageJSON()
                 return try BloomRootJSON.makeDecoder().decode(BloomRootMemory.self, from: data)
             }
         } catch {
-            Logger.bloom.error("bloom-root memory stats failed: \(error, privacy: .public)")
+            Logger.bloom.error("bloom-root memory stats failed: \(error, privacy: .private)")
             return .zero
         }
     }
@@ -154,7 +154,7 @@ final class BloomRootAPI: BloomAPI {
 
     func freeMemory() {
         Task { [client] in
-            _ = try? await client.run { $0.freeMemory() }
+            _ = try? await client.run { client, _ in client.freeMemory() }
         }
     }
 
@@ -175,7 +175,7 @@ final class BloomRootAPI: BloomAPI {
             recoveryKeySaveFailed = false
         } catch {
             recoveryKeySaveFailed = true
-            Logger.bloom.error("icloud keychain save failed: \(error, privacy: .public)")
+            Logger.bloom.error("icloud keychain save failed: \(error, privacy: .private)")
         }
     }
 }

@@ -62,7 +62,7 @@ extension MessagesStore {
             do {
                 try await backend.startTyping(chatID: chatID)
             } catch {
-                Logger.bloom.error("start typing failed: \(error, privacy: .public)")
+                Logger.bloom.error("start typing failed: \(error, privacy: .private)")
             }
         }
     }
@@ -75,7 +75,7 @@ extension MessagesStore {
             do {
                 try await backend.stopTyping(chatID: chatID)
             } catch {
-                Logger.bloom.error("stop typing failed: \(error, privacy: .public)")
+                Logger.bloom.error("stop typing failed: \(error, privacy: .private)")
             }
         }
     }

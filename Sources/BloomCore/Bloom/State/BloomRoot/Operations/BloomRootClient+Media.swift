@@ -4,8 +4,8 @@ import Foundation
 extension BloomRootClient {
     func uploadMedia(_ input: MediaUploadInput) async throws -> MediaAttachment {
         let json = try jsonString(input)
-        let data = try await run { client in
-            try client.uploadMediaJSON(nil, inputJSON: json)
+        let data = try await run { client, token in
+            try client.uploadMediaJSON(token, inputJSON: json)
         }
         return try await BloomRootJSON.decode(MediaAttachment.self, from: data)
     }
@@ -15,35 +15,35 @@ extension BloomRootClient {
         destinationPath: String = ""
     ) async throws -> MediaDownloadResult {
         let json = try jsonString(attachment)
-        let data = try await run { client in
-            try client.downloadMediaJSON(nil, attachmentJSON: json, destinationPath: destinationPath)
+        let data = try await run { client, token in
+            try client.downloadMediaJSON(token, attachmentJSON: json, destinationPath: destinationPath)
         }
         return try await BloomRootJSON.decode(MediaDownloadResult.self, from: data)
     }
 
     func deleteMediaFile(uploadID: Int64) async throws {
-        _ = try await run { client in
-            try client.deleteMediaFile(nil, uploadID: uploadID)
+        _ = try await run { client, token in
+            try client.deleteMediaFile(token, uploadID: uploadID)
         }
     }
 
     func deleteMediaAttachment(_ attachment: MediaAttachment) async throws {
         let json = try jsonString(attachment)
-        _ = try await run { client in
-            try client.deleteMediaAttachmentJSON(nil, attachmentJSON: json)
+        _ = try await run { client, token in
+            try client.deleteMediaAttachmentJSON(token, attachmentJSON: json)
         }
     }
 
     func getMediaQuota() async throws -> MediaQuota {
-        let data = try await run { client in
-            try client.getMediaQuota(nil)
+        let data = try await run { client, token in
+            try client.getMediaQuota(token)
         }
         return try await BloomRootJSON.decode(MediaQuota.self, from: data)
     }
 
     func listMediaFiles(limit: Int = 50, beforeID: Int64 = 0) async throws -> MediaFileList {
-        let data = try await run { client in
-            try client.listMediaFiles(nil, limit: limit, beforeID: beforeID)
+        let data = try await run { client, token in
+            try client.listMediaFiles(token, limit: limit, beforeID: beforeID)
         }
         return try await BloomRootJSON.decode(MediaFileList.self, from: data)
     }
@@ -52,9 +52,9 @@ extension BloomRootClient {
         _ request: AttachmentMessageRequest
     ) async throws -> DecryptedMessageWithReply {
         let json = try jsonString(request.attachments)
-        let data = try await run { client in
+        let data = try await run { client, token in
             try client.sendMessage(
-                withAttachmentsJSON: nil,
+                withAttachmentsJSON: token,
                 chatID: request.chatID,
                 replyToID: request.replyToID,
                 caption: request.content,

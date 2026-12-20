@@ -5,10 +5,11 @@ public enum BloomRootError: LocalizedError {
     case clientUnavailable
     case databaseKeyUnavailable
     case missingPayload
+    case databaseSchemaMismatch(Error)
     case initializationFailed(Error)
 
     /// The SDK reports SQLite problems as plain text: a database from an older build fails
-    /// while creating the schema instead of opening.
+    /// while creating the schema instead of opening. Callers surface it instead of wiping data.
     public nonisolated static func isDatabaseFailure(_ error: Error) -> Bool {
         let text = error.localizedDescription.lowercased()
         let transient = ["locked", "busy", "full", "readonly", "read-only", "disk i/o", "unable to open"]
@@ -28,6 +29,8 @@ public enum BloomRootError: LocalizedError {
             return "Failed to load the local database key."
         case .missingPayload:
             return "bloom root returned an empty payload."
+        case .databaseSchemaMismatch:
+            return "The local database schema is incompatible with this version of the app."
         case let .initializationFailed(error):
             return "Failed to initialize bloom root: \(error.localizedDescription)"
         }

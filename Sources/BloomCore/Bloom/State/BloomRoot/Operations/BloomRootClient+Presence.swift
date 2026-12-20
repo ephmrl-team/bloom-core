@@ -3,25 +3,25 @@ import Foundation
 
 extension BloomRootClient {
     func openChat(chatID: Int) async throws {
-        _ = try await run { client in
+        _ = try await run { client, _ in
             try client.openChat(chatID)
         }
     }
 
     func closeChat(chatID: Int) async throws {
-        _ = try await run { client in
+        _ = try await run { client, _ in
             try client.closeChat(chatID)
         }
     }
 
     func startTyping(chatID: Int) async throws {
-        _ = try await run { client in
+        _ = try await run { client, _ in
             try client.startTyping(chatID)
         }
     }
 
     func stopTyping(chatID: Int) async throws {
-        _ = try await run { client in
+        _ = try await run { client, _ in
             try client.stopTyping(chatID)
         }
     }

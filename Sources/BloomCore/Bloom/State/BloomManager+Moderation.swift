@@ -12,7 +12,7 @@ public extension BloomManager {
             try await backend.blockUser(id: id)
             return true
         } catch {
-            Logger.bloom.error("block user failed: \(error, privacy: .public)")
+            Logger.bloom.error("block user failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -23,7 +23,7 @@ public extension BloomManager {
             try await backend.unblockUser(id: id)
             return true
         } catch {
-            Logger.bloom.error("unblock user failed: \(error, privacy: .public)")
+            Logger.bloom.error("unblock user failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -32,7 +32,7 @@ public extension BloomManager {
         do {
             return try await backend.isUserBlocked(id: id)
         } catch {
-            Logger.bloom.error("blocked state load failed: \(error, privacy: .public)")
+            Logger.bloom.error("blocked state load failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -43,7 +43,7 @@ public extension BloomManager {
             try await backend.reportUser(id: id, reason: reason)
             return true
         } catch {
-            Logger.bloom.error("report user failed: \(error, privacy: .public)")
+            Logger.bloom.error("report user failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -53,7 +53,7 @@ public extension BloomManager {
         do {
             try await backend.deleteAccount()
         } catch {
-            Logger.bloom.error("delete account failed: \(error, privacy: .public)")
+            Logger.bloom.error("delete account failed: \(error, privacy: .private)")
             return false
         }
         backend.clearRecoveryKey()

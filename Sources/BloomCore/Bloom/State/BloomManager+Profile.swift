@@ -30,7 +30,7 @@ public extension BloomManager {
             }
             return true
         } catch {
-            Logger.bloom.error("profile edit failed: \(error, privacy: .public)")
+            Logger.bloom.error("profile edit failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -49,7 +49,7 @@ public extension BloomManager {
             }
             return user
         } catch {
-            Logger.bloom.error("avatar upload failed: \(error, privacy: .public)")
+            Logger.bloom.error("avatar upload failed: \(error, privacy: .private)")
             return nil
         }
     }

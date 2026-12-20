@@ -82,7 +82,7 @@ extension BloomRootAPI {
         refreshConnectionTask?.cancel()
         refreshConnectionTask = Task { [weak self] in
             guard let self else { return }
-            let connected = (try? await client.run { $0.isWebSocketConnected() }) ?? false
+            let connected = (try? await client.run { client, _ in client.isWebSocketConnected() }) ?? false
             guard !Task.isCancelled, syncGeneration == generation else { return }
             cachedConnected = connected
             onConnectionUpdate?(connected)

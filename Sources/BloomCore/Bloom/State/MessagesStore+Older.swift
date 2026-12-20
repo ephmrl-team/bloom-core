@@ -42,7 +42,9 @@ extension MessagesStore {
         do {
             return try await backend.messages(chatID: chatID, beforeID: beforeID, sourceType: sourceType)
         } catch {
-            Logger.bloom.error("older messages load failed: \(sourceType, privacy: .public) \(error, privacy: .public)")
+            Logger.bloom.error(
+                "older messages load failed: \(sourceType, privacy: .public) \(error, privacy: .private)"
+            )
             return nil
         }
     }

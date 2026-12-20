@@ -7,7 +7,7 @@ public extension BloomManager {
         do {
             return try await backend.uploadMedia(input)
         } catch {
-            Logger.bloom.error("media upload failed: \(error, privacy: .public)")
+            Logger.bloom.error("media upload failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -19,7 +19,7 @@ public extension BloomManager {
         do {
             return try await backend.downloadMedia(attachment, destinationPath: destinationPath)
         } catch {
-            Logger.bloom.error("media download failed: \(error, privacy: .public)")
+            Logger.bloom.error("media download failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -30,7 +30,7 @@ public extension BloomManager {
             try await backend.deleteMediaFile(uploadID: uploadID)
             return true
         } catch {
-            Logger.bloom.error("media file delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("media file delete failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -41,7 +41,7 @@ public extension BloomManager {
             try await backend.deleteMediaAttachment(attachment)
             return true
         } catch {
-            Logger.bloom.error("media attachment delete failed: \(error, privacy: .public)")
+            Logger.bloom.error("media attachment delete failed: \(error, privacy: .private)")
             return false
         }
     }
@@ -50,7 +50,7 @@ public extension BloomManager {
         do {
             return try await backend.getMediaQuota()
         } catch {
-            Logger.bloom.error("media quota load failed: \(error, privacy: .public)")
+            Logger.bloom.error("media quota load failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -59,7 +59,7 @@ public extension BloomManager {
         do {
             return try await backend.listMediaFiles(limit: limit, beforeID: beforeID)
         } catch {
-            Logger.bloom.error("media files load failed: \(error, privacy: .public)")
+            Logger.bloom.error("media files load failed: \(error, privacy: .private)")
             return nil
         }
     }

@@ -5,6 +5,59 @@
 
 import Foundation
 import Observation
+import OSLog
+
+protocol FingerprintTrustStorage {
+    func load() -> [String: String]
+    func save(_ records: [String: String]) throws
+    func clear()
+}
+
+/// Device-only Keychain storage for trust records.
+struct KeychainFingerprintTrustStorage: FingerprintTrustStorage {
+    private let service = "pw.bloomapp.auth"
+    private let account = "fingerprint_trust"
+
+    func load() -> [String: String] {
+        guard let value = KeychainHelper.shared.read(service: service, account: account),
+              let data = value.data(using: .utf8) else { return [:] }
+        do {
+            return try JSONDecoder().decode([String: String].self, from: data)
+        } catch {
+            Logger.bloom.error("fingerprint trust decode failed: \(error, privacy: .private)")
+            return [:]
+        }
+    }
+
+    func save(_ records: [String: String]) throws {
+        let data = try JSONEncoder().encode(records)
+        guard let value = String(data: data, encoding: .utf8) else {
+            throw KeychainError.invalidValue
+        }
+        try KeychainHelper.shared.save(value, service: service, account: account)
+    }
+
+    func clear() {
+        KeychainHelper.shared.delete(service: service, account: account)
+    }
+}
+
+struct UserDefaultsFingerprintTrustStorage: FingerprintTrustStorage {
+    let defaults: UserDefaults
+    private let key = "fingerprintTrust"
+
+    func load() -> [String: String] {
+        defaults.dictionary(forKey: key) as? [String: String] ?? [:]
+    }
+
+    func save(_ records: [String: String]) {
+        defaults.set(records, forKey: key)
+    }
+
+    func clear() {
+        defaults.removeObject(forKey: key)
+    }
+}
 
 /// Trust-on-first-use records for fingerprints the user confirmed. Only public hashes are stored.
 @Observable
@@ -17,13 +70,19 @@ public final class FingerprintTrustStore {
 
     public static let shared = FingerprintTrustStore()
 
-    private static let storageKey = "fingerprintTrust"
-
-    private let defaults: UserDefaults
+    private let storage: any FingerprintTrustStorage
     private var revision = 0
 
-    public init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
+    public convenience init() {
+        self.init(storage: KeychainFingerprintTrustStorage())
+    }
+
+    public convenience init(defaults: UserDefaults) {
+        self.init(storage: UserDefaultsFingerprintTrustStorage(defaults: defaults))
+    }
+
+    init(storage: any FingerprintTrustStorage) {
+        self.storage = storage
     }
 
     public func status(for userID: String, currentHex: String) -> Status {
@@ -46,16 +105,20 @@ public final class FingerprintTrustStore {
     }
 
     public func clearAll() {
-        defaults.removeObject(forKey: Self.storageKey)
+        storage.clear()
         revision += 1
     }
 
     private var records: [String: String] {
-        defaults.dictionary(forKey: Self.storageKey) as? [String: String] ?? [:]
+        storage.load()
     }
 
     private func save(_ records: [String: String]) {
-        defaults.set(records, forKey: Self.storageKey)
-        revision += 1
+        do {
+            try storage.save(records)
+            revision += 1
+        } catch {
+            Logger.bloom.error("fingerprint trust save failed: \(error, privacy: .private)")
+        }
     }
 }

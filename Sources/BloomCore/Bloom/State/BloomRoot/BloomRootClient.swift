@@ -28,18 +28,12 @@ final class BloomRootClient {
         guard !isInitialized else { return }
 
         do {
-            try await run { try $0.initialize() }
+            try await run { client, _ in try client.initialize() }
         } catch {
             guard BloomRootError.isDatabaseFailure(error) else {
                 throw BloomRootError.initializationFailed(error)
             }
-            // The database was written by an older build: recreate it once instead of refusing to start.
-            try BloomRootStorage.resetDatabase()
-            do {
-                try await run { try $0.initialize() }
-            } catch {
-                throw BloomRootError.initializationFailed(error)
-            }
+            throw BloomRootError.databaseSchemaMismatch(error)
         }
 
         isInitialized = true
@@ -53,10 +47,25 @@ final class BloomRootClient {
         client.logFilePath()
     }
 
-    func run<T: Sendable>(_ operation: @escaping @Sendable (ClientBloomClient) throws -> T) async throws -> T {
+    func run<T: Sendable>(
+        _ operation: @escaping @Sendable (ClientBloomClient, ClientCancelToken?) throws -> T
+    ) async throws -> T {
         let client = client
-        return try await Task.detached(priority: .userInitiated) { @Sendable in
-            try operation(client)
-        }.value
+        let token = CancelTokenHandle(token: ClientNewCancelToken())
+        return try await withTaskCancellationHandler {
+            try await Task.detached(priority: .userInitiated) { @Sendable in
+                try operation(client, token.token)
+            }.value
+        } onCancel: {
+            token.cancel()
+        }
+    }
+}
+
+private nonisolated struct CancelTokenHandle: @unchecked Sendable {
+    let token: ClientCancelToken?
+
+    func cancel() {
+        token?.cancel()
     }
 }

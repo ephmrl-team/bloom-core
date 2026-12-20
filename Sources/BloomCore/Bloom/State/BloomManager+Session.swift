@@ -31,7 +31,7 @@ public extension BloomManager {
         do {
             result = try await backend.register()
         } catch {
-            Logger.bloom.error("register failed: \(error, privacy: .public)")
+            Logger.bloom.error("register failed: \(error, privacy: .private)")
             return (nil, nil)
         }
 
@@ -42,7 +42,7 @@ public extension BloomManager {
         } catch {
             // The account exists now and the phrase is the only way back into it:
             // hand it over even though the session could not be set up.
-            Logger.bloom.error("registered user decode failed: \(error, privacy: .public)")
+            Logger.bloom.error("registered user decode failed: \(error, privacy: .private)")
             return (nil, result.recoveryPhrase)
         }
     }
@@ -57,7 +57,7 @@ public extension BloomManager {
             setupSession(user: user)
             return user
         } catch {
-            Logger.bloom.error("login failed: \(error, privacy: .public)")
+            Logger.bloom.error("login failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -78,7 +78,7 @@ public extension BloomManager {
         do {
             return try await backend.user(id: id)
         } catch {
-            Logger.bloom.error("user load failed: \(error, privacy: .public)")
+            Logger.bloom.error("user load failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -87,7 +87,7 @@ public extension BloomManager {
         do {
             return try await backend.userByUsername(username)
         } catch {
-            Logger.bloom.error("user load failed: \(error, privacy: .public)")
+            Logger.bloom.error("user load failed: \(error, privacy: .private)")
             return nil
         }
     }
@@ -96,7 +96,7 @@ public extension BloomManager {
         do {
             return try await backend.freshUser(id: id)
         } catch {
-            Logger.bloom.error("fresh user load failed: \(error, privacy: .public)")
+            Logger.bloom.error("fresh user load failed: \(error, privacy: .private)")
             return nil
         }
     }

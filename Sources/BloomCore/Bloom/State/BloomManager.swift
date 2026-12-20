@@ -131,7 +131,7 @@ public final class BloomManager {
         do {
             try await backend.initialize()
         } catch {
-            Logger.bloom.error("backend failed to start: \(error, privacy: .public)")
+            Logger.bloom.error("backend failed to start: \(error, privacy: .private)")
             startupError = error.localizedDescription
             startup = .failed
             return
@@ -151,7 +151,7 @@ public final class BloomManager {
             hasRestoredSession = true
             setupSession(user: user)
         } catch {
-            Logger.bloom.error("restored session decode failed: \(error, privacy: .public)")
+            Logger.bloom.error("restored session decode failed: \(error, privacy: .private)")
         }
     }
 
@@ -200,7 +200,7 @@ public final class BloomManager {
                 guard let self, chatsDecodeGeneration == generation else { return }
                 hasChatListError = true
                 hasLoadedChats = true
-                Logger.bloom.error("chat list decode failed: \(error, privacy: .public)")
+                Logger.bloom.error("chat list decode failed: \(error, privacy: .private)")
             }
         }
     }

@@ -107,7 +107,7 @@ public extension MessagesStore {
         // The row stays: the server may have stored the message even though its response was
         // lost. The echo or a sync resolves it; until then the bubble keeps its sending pill.
         unsentMessageIDs.insert(item.id)
-        Logger.bloom.error("message send failed: \(error, privacy: .public)")
+        Logger.bloom.error("message send failed: \(error, privacy: .private)")
         await sync()
     }
 

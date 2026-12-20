@@ -22,7 +22,7 @@ final class BloomRootMessagesSeenObserver: NSObject, ClientMessagesSeenListenerP
                 )
                 await MainActor.run { seen(event) }
             } catch {
-                Logger.bloom.error("messages seen listener decode failed: \(error, privacy: .public)")
+                Logger.bloom.error("messages seen listener decode failed: \(error, privacy: .private)")
             }
         }
     }

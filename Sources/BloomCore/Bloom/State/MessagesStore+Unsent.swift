@@ -12,7 +12,7 @@ extension MessagesStore {
                 appendUnsent(message)
             }
         } catch {
-            Logger.bloom.error("unsent messages load failed: \(error, privacy: .public)")
+            Logger.bloom.error("unsent messages load failed: \(error, privacy: .private)")
         }
     }
 

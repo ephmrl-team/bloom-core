@@ -65,7 +65,7 @@ extension MessagesStore {
         } catch {
             sentSeenIDs.subtract(ids)
             pendingSeenIDs.formUnion(ids)
-            Logger.bloom.error("mark messages seen failed: \(error, privacy: .public)")
+            Logger.bloom.error("mark messages seen failed: \(error, privacy: .private)")
         }
     }
 }
