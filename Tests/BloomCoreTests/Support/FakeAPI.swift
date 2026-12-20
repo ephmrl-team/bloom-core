@@ -34,7 +34,9 @@ final class FakeAPI: BloomAPI {
     var isConnected = true
 
     var initializeError: Error?
-    var initializeDelay: Duration?
+    var pauseInitialize = false
+    var pinError: Error?
+    var sendHandler: (@MainActor (String, String, Int) throws -> DecryptedMessageWithReply)?
     var restoreData: Data?
     var restoreError: Error?
     var registerResult: (recoveryPhrase: String?, userJSON: Data)?
@@ -52,6 +54,8 @@ final class FakeAPI: BloomAPI {
     var savedKey: String?
 
     private(set) var initializeCount = 0
+    private var initializeWaiters: [CheckedContinuation<Void, Never>] = []
+    var pinRequests: [(chatID: Int, isPinned: Bool)] = []
     private(set) var syncStartCount = 0
     private(set) var syncStopCount = 0
     private(set) var userUpdateStartCount = 0
@@ -87,11 +91,22 @@ final class FakeAPI: BloomAPI {
 
     func initialize() async throws {
         initializeCount += 1
-        if let initializeDelay {
-            try? await Task.sleep(for: initializeDelay)
+        if pauseInitialize {
+            await withCheckedContinuation { continuation in
+                initializeWaiters.append(continuation)
+            }
         }
         if let initializeError {
             throw initializeError
+        }
+    }
+
+    func releaseInitialize() {
+        pauseInitialize = false
+        let waiters = initializeWaiters
+        initializeWaiters.removeAll()
+        for waiter in waiters {
+            waiter.resume()
         }
     }
 
@@ -144,6 +159,9 @@ final class FakeAPI: BloomAPI {
         replyToID: Int
     ) async throws -> DecryptedMessageWithReply {
         sentMessages.append(SentMessage(chatID: chatID, content: content, replyToID: replyToID))
+        if let sendHandler {
+            return try sendHandler(content, clientMessageID, replyToID)
+        }
         guard let sendResult else { throw StubError() }
         return try sendResult.get()
     }
@@ -162,36 +180,11 @@ final class FakeAPI: BloomAPI {
         return try searchResult.get()
     }
 
-    func user(id: String) async throws -> User {
-        guard let userResult else { throw StubError() }
-        return try userResult.get()
-    }
-
-    func freshUser(id: String) async throws -> User {
-        try await user(id: id)
-    }
-
-    func editUser(_ request: EditRequest) async throws -> User {
-        guard let editUserResult else { throw StubError() }
-        return try editUserResult.get()
-    }
-
     func createChat(with user: User) async throws -> ChatResponse {
         createChatCount += 1
         guard let createChatResult else { throw StubError() }
         return try createChatResult.get()
     }
-
-    func setChatMuted(chatID: Int, isMuted: Bool) async throws {}
-    func setChatPinned(chatID: Int, isPinned: Bool) async throws {}
-
-    func blockUser(id _: String) async throws {}
-    func unblockUser(id _: String) async throws {}
-    func isUserBlocked(id _: String) async throws -> Bool {
-        false
-    }
-
-    func reportUser(id _: String, reason _: String) async throws {}
 
     func deleteAccount() async throws {
         if let deleteAccountError {
@@ -204,10 +197,6 @@ final class FakeAPI: BloomAPI {
         savedKey
     }
 
-    func recoveryPhrase() -> String? {
-        nil
-    }
-
     func clearCredentials() {
         clearedCredentials = true
         savedKey = nil
@@ -218,10 +207,6 @@ final class FakeAPI: BloomAPI {
         clearedRecoveryKey = true
         savedKey = nil
     }
-
-    func registerPushToken(token _: String, environment _: String) async throws {}
-    func unregisterPushToken(token _: String) async throws {}
-    func freeMemory() {}
 
     func startSync() {
         syncStartCount += 1

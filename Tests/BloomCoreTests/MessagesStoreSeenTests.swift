@@ -25,7 +25,7 @@ struct MessagesStoreSeenTests {
     @Test("Seen updates keep message attachments")
     func seenUpdateKeepsAttachments() {
         let attachment = imageAttachment()
-        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me", retryDelayMilliseconds: 0)
         store.replaceAll([
             MessageItem(id: 10, content: "caption", date: "", me: true, attachments: [attachment]),
         ])

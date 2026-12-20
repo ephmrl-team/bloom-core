@@ -38,6 +38,7 @@ public final class MessagesStore {
     public var chat: ChatResponse?
     let backend: (any BloomAPI)?
     let currentUserID: String
+    let retryDelayMilliseconds: Int
     @ObservationIgnored var pendingRecipient: User?
     let onChatCreated: (@MainActor (Int, ChatResponse) -> Void)?
     let onMessageSent: (@MainActor (Int, DecryptedMessageWithReply) -> Void)?
@@ -62,6 +63,7 @@ public final class MessagesStore {
         pendingRecipient: User? = nil,
         backend: any BloomAPI,
         currentUserID: String,
+        retryDelayMilliseconds: Int = MessagesStore.sendRetryDelay,
         onChatCreated: (@MainActor (Int, ChatResponse) -> Void)? = nil,
         onMessageSent: (@MainActor (Int, DecryptedMessageWithReply) -> Void)? = nil
     ) {
@@ -70,6 +72,7 @@ public final class MessagesStore {
         self.pendingRecipient = pendingRecipient
         self.backend = backend
         self.currentUserID = currentUserID
+        self.retryDelayMilliseconds = retryDelayMilliseconds
         self.onChatCreated = onChatCreated
         self.onMessageSent = onMessageSent
     }
@@ -81,6 +84,7 @@ public final class MessagesStore {
         pendingRecipient = nil
         backend = nil
         currentUserID = ""
+        retryDelayMilliseconds = 0
         onChatCreated = nil
         onMessageSent = nil
     }
@@ -117,6 +121,7 @@ public final class MessagesStore {
         unsentMessageIDs.remove(pending.id)
         noteSeen(message)
         markIncomingAsSeen()
+        ensureConfirmedOrder()
         return true
     }
 

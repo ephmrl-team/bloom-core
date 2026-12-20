@@ -30,7 +30,7 @@ struct MessagesStoreRetryTests {
     func syncAdoptsStoredSend() async {
         let api = FakeAPI()
         api.syncResult = .success([Self.reply(id: 42, clientMessageID: "client-1")])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
         let pending = MessageItem(
             id: -1,
             clientMessageId: "client-1",
@@ -60,10 +60,10 @@ struct MessagesStoreRetryTests {
     func retryResolvesKeptRow() async {
         let api = FakeAPI()
         api.sendResult = .failure(StubError())
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
-        store.send("hi")
-        try? await Task.sleep(for: .seconds(2))
+        let task = store.send("hi")
+        #expect(await task.value == false)
         #expect(store.data.first?.id == -1)
 
         let clientID = store.data.first?.clientMessageId
@@ -101,7 +101,8 @@ struct MessagesStoreRetryTests {
             chatID: -1,
             pendingRecipient: Fixtures.user("user_1", name: "Ann"),
             backend: api,
-            currentUserID: "user_me"
+            currentUserID: "user_me",
+            retryDelayMilliseconds: 0
         )
 
         store.send("first")

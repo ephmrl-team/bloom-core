@@ -97,7 +97,10 @@ public extension MessagesStore {
                     await finishSendFailure(item, error: error)
                     return false
                 }
-                try? await Task.sleep(for: .milliseconds(Self.sendRetryDelay * (attempt + 1)))
+                if retryDelayMilliseconds > 0 {
+                    let delay = retryDelayMilliseconds * (attempt + 1)
+                    try? await Task.sleep(for: .milliseconds(delay))
+                }
             }
         }
         return false
@@ -116,7 +119,10 @@ public extension MessagesStore {
         guard !isRetryingUnsent, let backend, !unsentMessageIDs.isEmpty else { return }
         isRetryingUnsent = true
         defer { isRetryingUnsent = false }
-        let pendingIDs = unsentMessageIDs
+        // Retry in display order so server ids assigned in order keep the confirmed list sorted.
+        let pendingIDs = unsentMessageIDs.sorted {
+            (dataIndexByID[$0] ?? Int.max) < (dataIndexByID[$1] ?? Int.max)
+        }
         for id in pendingIDs {
             guard let item = message(withID: id) else {
                 unsentMessageIDs.remove(id)
@@ -171,23 +177,22 @@ public extension MessagesStore {
             .flatMap { data.indices.contains($0) && data[$0].id < 0 ? $0 : nil }
         let existingIndex = dataIndexByID[message.id]
         unsentMessageIDs.remove(item.id)
+        defer {
+            noteSeen(message)
+            ensureConfirmedOrder()
+        }
         // The WebSocket echo can land before this HTTP response. It is already in `data`, but it
         // was built without the pending fallbacks. Merge those in and keep the bubble the user
         // already sees, so a reply never loses its root or quote when the response lands.
         if let existingIndex {
             mergeEcho(at: existingIndex, pending: pendingIndex, item: item, message: message)
-            noteSeen(message)
             return
         }
-        guard let pendingIndex else {
-            noteSeen(message)
-            return
-        }
+        guard let pendingIndex else { return }
         replaceItem(
             at: pendingIndex,
             with: data[pendingIndex].merging(message, currentUserID: currentUserID)
         )
-        noteSeen(message)
     }
 
     /// The echo can land before the HTTP response: keep the bubble already on screen and merge

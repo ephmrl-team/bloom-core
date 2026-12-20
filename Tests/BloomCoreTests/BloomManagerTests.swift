@@ -197,15 +197,18 @@ struct BloomManagerTests {
     @Test("Waits for backend startup before logging in")
     func loginWaitsForStartup() async throws {
         let api = FakeAPI()
-        api.initializeDelay = .milliseconds(200)
+        api.pauseInitialize = true
         api.loginData = try Fixtures.userJSON(Fixtures.user())
         let manager = BloomManager(backend: api)
+        #expect(await eventually { api.initializeCount == 1 })
 
         let login = Task { await manager.loginUser(recoveryKey: "key") }
-        try await Task.sleep(for: .milliseconds(50))
-
+        for _ in 0 ..< 20 {
+            await Task.yield()
+        }
         #expect(api.loginKeys.isEmpty)
 
+        api.releaseInitialize()
         let user = await login.value
         #expect(user?.id == "user_me")
         #expect(api.initializeCount == 1)
@@ -217,10 +220,12 @@ struct BloomManagerTests {
         let api = FakeAPI()
         let manager = BloomManager(backend: api)
         #expect(await eventually { manager.startup == .ready })
-        api.initializeDelay = .milliseconds(100)
+        api.pauseInitialize = true
 
         let first = Task { await manager.start() }
         let second = Task { await manager.start() }
+        #expect(await eventually { api.initializeCount == 2 })
+        api.releaseInitialize()
         await first.value
         await second.value
 

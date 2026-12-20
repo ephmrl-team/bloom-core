@@ -88,6 +88,17 @@ public extension MessagesStore {
         }
     }
 
+    /// Pending rows can sit before confirmed ones; resolving one with a newer id must not
+    /// leave the confirmed list out of order.
+    func ensureConfirmedOrder() {
+        let confirmed = data.filter { $0.id > 0 }
+        let ids = confirmed.map(\.id)
+        guard ids != ids.sorted() else { return }
+        let rest = data.filter { $0.id <= 0 }
+        data = Deque(confirmed.sorted { $0.id < $1.id } + rest)
+        rebuildRows()
+    }
+
     func rebuildRowIndex() {
         rowIndexByRenderID.removeAll(keepingCapacity: true)
         for (index, row) in rows.enumerated() {

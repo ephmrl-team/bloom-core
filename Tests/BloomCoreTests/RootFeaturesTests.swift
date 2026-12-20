@@ -178,7 +178,7 @@ struct RootFeaturesTests {
         )
         let api = FakeAPI()
         api.sendResult = .success(Fixtures.message(id: 10, content: "caption"))
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         let sent = await store.send(attachments: [attachment], caption: "caption").value
         #expect(sent)
@@ -190,7 +190,7 @@ struct RootFeaturesTests {
     @Test("Deletes a message in the store")
     func storeDeletesMessage() async {
         let api = FakeAPI()
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
         store.replaceAll([
             MessageItem(id: 1, content: "one", date: "", me: false),
             MessageItem(id: 2, content: "two", date: "", me: false),

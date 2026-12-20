@@ -20,7 +20,7 @@ struct MessagesStoreLoadTests {
             .success(Self.messages(3 ... 5)),
         ]
         api.syncResult = .success([])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.load()
 
@@ -37,7 +37,7 @@ struct MessagesStoreLoadTests {
             .success(Self.messages(1 ... 20)),
         ]
         api.syncResult = .success([])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.load()
         let loaded = await eventually {

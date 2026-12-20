@@ -8,6 +8,49 @@ import Foundation
 
 @MainActor
 extension FakeAPI {
+    func user(id: String) async throws -> User {
+        guard let userResult else { throw StubError() }
+        return try userResult.get()
+    }
+
+    func freshUser(id: String) async throws -> User {
+        try await user(id: id)
+    }
+
+    func editUser(_ request: EditRequest) async throws -> User {
+        guard let editUserResult else { throw StubError() }
+        return try editUserResult.get()
+    }
+
+    func setChatMuted(chatID: Int, isMuted: Bool) async throws {}
+
+    func setChatPinned(chatID: Int, isPinned: Bool) async throws {
+        pinRequests.append((chatID, isPinned))
+        if let pinError {
+            throw pinError
+        }
+    }
+
+    func blockUser(id _: String) async throws {}
+
+    func unblockUser(id _: String) async throws {}
+
+    func isUserBlocked(id _: String) async throws -> Bool {
+        false
+    }
+
+    func reportUser(id _: String, reason _: String) async throws {}
+
+    func recoveryPhrase() -> String? {
+        nil
+    }
+
+    func registerPushToken(token _: String, environment _: String) async throws {}
+
+    func unregisterPushToken(token _: String) async throws {}
+
+    func freeMemory() {}
+
     func sendMessageWithAttachments(
         _ request: AttachmentMessageRequest
     ) async throws -> DecryptedMessageWithReply {
@@ -20,6 +63,9 @@ extension FakeAPI {
                 replyToID: request.replyToID
             )
         )
+        if let sendHandler {
+            return try sendHandler(request.content, request.clientMessageID, request.replyToID)
+        }
         guard let sendResult else { throw StubError() }
         return try sendResult.get()
     }

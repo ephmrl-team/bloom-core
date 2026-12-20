@@ -9,17 +9,6 @@ import Testing
 
 @Suite("Messages store")
 struct MessagesStoreTests {
-    /// `send` starts an unstructured task, so the assertion waits for its result.
-    private static func eventually(_ condition: () -> Bool) async -> Bool {
-        for _ in 0 ..< 200 {
-            if condition() {
-                return true
-            }
-            await Task.yield()
-        }
-        return condition()
-    }
-
     private static func message(id: Int) -> DecryptedMessageWithReply {
         DecryptedMessageWithReply(
             message: DecryptedMessage(
@@ -41,7 +30,7 @@ struct MessagesStoreTests {
             Fixtures.message(id: 1),
             Fixtures.message(id: 2),
         ])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.load()
 
@@ -57,7 +46,7 @@ struct MessagesStoreTests {
             Fixtures.message(id: 1, authorId: "user_me"),
             Fixtures.message(id: 2, authorId: "user_1"),
         ])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.load()
 
@@ -68,7 +57,7 @@ struct MessagesStoreTests {
     func reportsFailedLoad() async {
         let api = FakeAPI()
         api.messagesResult = .failure(StubError())
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.load()
 
@@ -81,14 +70,14 @@ struct MessagesStoreTests {
     func sendsOptimistically() async {
         let api = FakeAPI()
         api.sendResult = .success(Fixtures.message(id: 10, content: "hi"))
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         store.send("  hi \n")
         #expect(store.data.count == 1)
         #expect(store.data.first?.id == -1)
         let renderID = store.data.first?.renderID
 
-        let replaced = await Self.eventually { store.data.first?.id == 10 }
+        let replaced = await eventually { store.data.first?.id == 10 }
         #expect(replaced)
         #expect(store.data.first?.renderID == renderID)
         #expect(api.sentMessages.first?.content == "hi")
@@ -98,12 +87,11 @@ struct MessagesStoreTests {
     func keepsFailedSendVisible() async {
         let api = FakeAPI()
         api.sendResult = .failure(StubError())
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
-        store.send("hi")
+        let task = store.send("hi")
         #expect(store.data.count == 1)
-
-        try? await Task.sleep(for: .seconds(2))
+        #expect(await task.value == false)
         #expect(store.data.count == 1)
         #expect(store.data.first?.id == -1)
         #expect(store.unsentMessageIDs == [-1])
@@ -113,7 +101,7 @@ struct MessagesStoreTests {
     @Test("Ignores empty messages")
     func ignoresEmptyMessage() {
         let api = FakeAPI()
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         store.send("   \n ")
 
@@ -125,11 +113,11 @@ struct MessagesStoreTests {
     func recordsSeenID() async {
         let api = FakeAPI()
         api.sendResult = .success(Fixtures.message(id: 11, seen: true))
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         store.send("hi")
 
-        let seen = await Self.eventually { store.lastSeenId == 11 }
+        let seen = await eventually { store.lastSeenId == 11 }
         #expect(seen)
     }
 
@@ -159,7 +147,7 @@ struct MessagesStoreTests {
             )
         )
         api.sendResult = .success(echo)
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
         let target = MessageItem(id: 7, content: "parent", date: "", me: false)
         store.replaceAll([target])
         store.beginReply(target)
@@ -167,7 +155,7 @@ struct MessagesStoreTests {
         store.send("hi")
         store.receive(echo)
 
-        let merged = await Self.eventually { store.data.map(\.id) == [7, 42] }
+        let merged = await eventually { store.data.map(\.id) == [7, 42] }
         #expect(merged)
         #expect(store.data.last?.threadRootID == 7)
         #expect(store.data.last?.replyToID == 7)
@@ -179,7 +167,7 @@ struct MessagesStoreTests {
     func loadKeepsLocalReplyMetadata() async {
         let api = FakeAPI()
         api.messagesResult = .success([Self.message(id: 42)])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
         store.replaceAll([
             MessageItem(
                 id: 42,
@@ -235,7 +223,7 @@ struct MessagesStoreTests {
         api.messagesResult = .success([
             Fixtures.message(id: 1, authorId: "user_1"), Fixtures.message(id: 2, authorId: "user_1"),
         ])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.load()
 

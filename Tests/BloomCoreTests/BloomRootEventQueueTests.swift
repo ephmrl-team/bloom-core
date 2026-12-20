@@ -9,15 +9,35 @@ import Testing
 
 @Suite("BloomRoot event queue")
 struct BloomRootEventQueueTests {
-    private actor Recorder {
-        private var values: [Int] = []
+    @MainActor
+    private final class Recorder {
+        private(set) var values: [Int] = []
 
         func append(_ value: Int) {
             values.append(value)
         }
+    }
 
-        func snapshot() -> [Int] {
-            values
+    @MainActor
+    private final class Gate {
+        private var continuation: CheckedContinuation<Void, Never>?
+        private var isOpen = false
+
+        var isWaiting: Bool {
+            continuation != nil
+        }
+
+        func wait() async {
+            if isOpen {
+                return
+            }
+            await withCheckedContinuation { continuation = $0 }
+        }
+
+        func open() {
+            isOpen = true
+            continuation?.resume()
+            continuation = nil
         }
     }
 
@@ -25,24 +45,18 @@ struct BloomRootEventQueueTests {
     func preservesOrder() async {
         let queue = BloomRootEventQueue()
         let recorder = Recorder()
+        let gate = Gate()
 
         queue.enqueue {
-            try? await Task.sleep(for: .milliseconds(50))
+            await gate.wait()
             await recorder.append(1)
         }
         queue.enqueue {
             await recorder.append(2)
         }
 
-        var values: [Int] = []
-        for _ in 0 ..< 200 {
-            values = await recorder.snapshot()
-            if values.count == 2 {
-                break
-            }
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-
-        #expect(values == [1, 2])
+        #expect(await eventually { gate.isWaiting })
+        gate.open()
+        #expect(await eventually { recorder.values == [1, 2] })
     }
 }

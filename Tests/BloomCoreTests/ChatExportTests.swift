@@ -14,7 +14,7 @@ struct ChatExportTests {
         let api = FakeAPI()
         api.syncResult = .success([Fixtures.message(id: 1), Fixtures.message(id: 2)])
         api.messagesResult = .success([])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         let items = await store.exportMessages()
 
@@ -26,7 +26,7 @@ struct ChatExportTests {
         let api = FakeAPI()
         api.syncResult = .failure(StubError())
         api.messagesResult = .failure(StubError())
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         let items = await store.exportMessages()
 

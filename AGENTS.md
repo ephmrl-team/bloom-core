@@ -38,6 +38,8 @@ Rules for agents working here — hard rules unless marked "prefer". Deeper note
 ## Security
 
 - Never log, print or paste secrets; only the recovery key may sync via the dedicated iCloud Keychain store.
+- Never log `error` or `localizedDescription` with `privacy: .public`; log errors with `.private`.
+- Library code must not use `UserDefaults.standard`; inject `UserDefaults` instead.
 - Keychain writes use `ThisDeviceOnly` locally; the iCloud recovery key uses `WhenUnlocked` and
   `kSecAttrSynchronizable`, with typed errors instead of swallowing them.
 - Service names: `pw.bloomapp.auth` for the local database key, `pw.bloomapp.icloud` for the synced
@@ -50,6 +52,8 @@ Rules for agents working here — hard rules unless marked "prefer". Deeper note
 - Touch only the files the task needs. No drive-by refactors, renames or reformatting.
 - Add tests only when asked or for a bug fix (bug fixes ship a regression test); unit tests use Swift Testing
   in `Tests/BloomCoreTests/`.
+- Tests must not use `Task.sleep`; inject delays (pass `0` for `MessagesStore` retries) and await tasks or poll
+  with `eventually`.
 - Never change deployment targets, Swift version or actor-isolation defaults unless asked.
 
 ## Git

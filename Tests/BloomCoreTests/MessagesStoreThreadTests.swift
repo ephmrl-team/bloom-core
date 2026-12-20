@@ -9,16 +9,6 @@ import Testing
 
 @Suite("Messages store threads")
 struct MessagesStoreThreadTests {
-    private static func eventually(_ condition: () -> Bool) async -> Bool {
-        for _ in 0 ..< 200 {
-            if condition() {
-                return true
-            }
-            await Task.yield()
-        }
-        return condition()
-    }
-
     private static func root(id: Int, content: String = "root") -> MessageItem {
         MessageItem(id: id, content: content, date: "", me: false)
     }
@@ -49,7 +39,7 @@ struct MessagesStoreThreadTests {
     func sendInOpenThreadQuotesRoot() async {
         let api = FakeAPI()
         api.sendResult = .success(Self.message(id: 42))
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
         store.replaceAll([Self.root(id: 7, content: "parent")])
         store.threadRootID = 7
 
@@ -59,7 +49,7 @@ struct MessagesStoreThreadTests {
         #expect(store.data.last?.threadRootID == 7)
         #expect(store.data.last?.replyPreview == "parent")
 
-        let resolved = await Self.eventually { store.data.last?.id == 42 }
+        let resolved = await eventually { store.data.last?.id == 42 }
         #expect(resolved)
         #expect(store.data.last?.threadRootID == 7)
         #expect(store.data.last?.replyPreview == "parent")
@@ -68,7 +58,7 @@ struct MessagesStoreThreadTests {
 
     @Test("An echo without reply fields keeps the pending quote and root")
     func echoWithoutReplyKeepsPendingMetadata() {
-        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me", retryDelayMilliseconds: 0)
         let pending = MessageItem(
             id: -1,
             clientMessageId: "client-1",
@@ -92,7 +82,7 @@ struct MessagesStoreThreadTests {
 
     @Test("A repeated echo does not erase the reply already on screen")
     func repeatedEchoKeepsReply() {
-        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me", retryDelayMilliseconds: 0)
         let item = MessageItem(
             id: 42,
             clientMessageId: "client-1",
@@ -117,7 +107,7 @@ struct MessagesStoreThreadTests {
     func sendResponseMergesEchoWithoutClientID() async {
         let api = FakeAPI()
         api.sendResult = .success(Self.message(id: 42))
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
         store.replaceAll([Self.root(id: 7, content: "parent")])
         store.threadRootID = 7
 
@@ -125,7 +115,7 @@ struct MessagesStoreThreadTests {
         let pendingRenderID = store.data.last?.renderID
         store.receive(Self.message(id: 42))
 
-        let resolved = await Self.eventually { store.data.map(\.id) == [7, 42] }
+        let resolved = await eventually { store.data.map(\.id) == [7, 42] }
         #expect(resolved)
         #expect(store.data.last?.renderID == pendingRenderID)
         #expect(store.data.last?.threadRootID == 7)
@@ -167,7 +157,7 @@ struct MessagesStoreThreadTests {
 
     @Test("A read receipt keeps the quote and thread root")
     func seenKeepsReplyMetadata() {
-        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me", retryDelayMilliseconds: 0)
         let reply = MessageItem(
             id: 8,
             content: "reply",
@@ -200,7 +190,7 @@ struct MessagesStoreThreadTests {
         let root = Self.message(id: 7, content: "root")
         let reply = Self.message(id: 8, threadRootID: 7, replyTo: root.message)
         api.threadResult = .success([root, reply])
-        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me")
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
 
         await store.loadThread(7)
 
