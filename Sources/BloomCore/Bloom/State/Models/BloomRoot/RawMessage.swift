@@ -8,6 +8,8 @@ public nonisolated struct RawMessage: Codable, Identifiable, Hashable, Sendable 
     public var salt: String
     public var chatId: Int
     public var replyTo: Int?
+    public var threadRootId: Int?
+    public var clientMessageId: String?
 
     public enum CodingKeys: String, CodingKey {
         case id
@@ -17,6 +19,8 @@ public nonisolated struct RawMessage: Codable, Identifiable, Hashable, Sendable 
         case salt
         case chatId = "chat_id"
         case replyTo = "reply_to"
+        case threadRootId = "thread_root_id"
+        case clientMessageId = "client_message_id"
     }
 
     public init(
@@ -26,7 +30,9 @@ public nonisolated struct RawMessage: Codable, Identifiable, Hashable, Sendable 
         nonce: String = "",
         salt: String = "",
         chatId: Int = 0,
-        replyTo: Int? = nil
+        replyTo: Int? = nil,
+        threadRootId: Int? = nil,
+        clientMessageId: String? = nil
     ) {
         self.id = id
         self.version = version
@@ -35,6 +41,8 @@ public nonisolated struct RawMessage: Codable, Identifiable, Hashable, Sendable 
         self.salt = salt
         self.chatId = chatId
         self.replyTo = replyTo
+        self.threadRootId = threadRootId
+        self.clientMessageId = clientMessageId
     }
 
     public init(from decoder: Decoder) throws {
@@ -46,6 +54,8 @@ public nonisolated struct RawMessage: Codable, Identifiable, Hashable, Sendable 
         salt = try container.decodeIfPresent(String.self, forKey: .salt) ?? ""
         chatId = try container.decodeIfPresent(Int.self, forKey: .chatId) ?? 0
         replyTo = Self.decodeReplyToID(from: container)
+        threadRootId = try container.decodeIfPresent(Int.self, forKey: .threadRootId)
+        clientMessageId = try container.decodeIfPresent(String.self, forKey: .clientMessageId)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -57,6 +67,8 @@ public nonisolated struct RawMessage: Codable, Identifiable, Hashable, Sendable 
         try container.encode(salt, forKey: .salt)
         try container.encode(chatId, forKey: .chatId)
         try container.encodeIfPresent(replyTo, forKey: .replyTo)
+        try container.encodeIfPresent(threadRootId, forKey: .threadRootId)
+        try container.encodeIfPresent(clientMessageId, forKey: .clientMessageId)
     }
 
     private static func decodeReplyToID(

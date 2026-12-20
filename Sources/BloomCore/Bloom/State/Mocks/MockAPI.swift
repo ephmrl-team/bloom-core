@@ -13,18 +13,20 @@
         public var onConnectionUpdate: (@MainActor (Bool) -> Void)?
         public var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)?
         public var onMessagesSeen: (@MainActor (MessageSeenEvent) -> Void)?
+        public var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
         public var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
 
         public var isConnected: Bool {
             scenario != .error
         }
 
-        private let scenario = MockScenario.current
+        let scenario = MockScenario.current
         private let latency = Duration.milliseconds(150)
         private var recoveryKey: String?
         private var syncTask: Task<Void, Never>?
-        private var messagesByChat: [Int: [DecryptedMessageWithReply]] = [:]
-        private var chatState = MockChatState()
+        var messagesByChat: [Int: [DecryptedMessageWithReply]] = [:]
+        var chatState = MockChatState()
+        var featureState = MockFeatureState()
         public var blockedUserIDs: Set<String> = ProcessInfo.processInfo.arguments.contains("-MockBlockedUser")
             ? ["user_1"]
             : []
@@ -231,7 +233,7 @@
 
         public func stopUserUpdates() {}
 
-        private func messages(for chatID: Int) -> [DecryptedMessageWithReply] {
+        func messages(for chatID: Int) -> [DecryptedMessageWithReply] {
             if let stored = messagesByChat[chatID] {
                 return stored
             }
@@ -239,12 +241,6 @@
             let seeded = MockData.messages(forChatID: chatID)
             messagesByChat[chatID] = seeded
             return seeded
-        }
-
-        public func failIfNeeded() throws {
-            if scenario == .error {
-                throw BloomAPIError.unavailable
-            }
         }
     }
 #endif

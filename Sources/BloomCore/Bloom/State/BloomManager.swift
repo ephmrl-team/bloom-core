@@ -85,6 +85,7 @@ public final class BloomManager {
 
         backend.onMessageUpdate = { [weak self] message in self?.handleIncomingMessage(message) }
         backend.onMessagesSeen = { [weak self] event in self?.handleMessagesSeen(event) }
+        backend.onMessagesDeleted = { [weak self] event in self?.handleMessagesDeleted(event) }
         backend.onTypingUpdate = { [weak self] event in self?.handleTypingUpdate(event) }
 
         observePushTokenChanges()

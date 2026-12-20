@@ -10,6 +10,7 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
     public let id: Int
     public let clientMessageId: String?
     public let content: String
+    public let attachments: [MediaAttachment]
     public let date: String
     public let sentAt: Date
     public let me: Bool
@@ -50,7 +51,8 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
             replyToID: replyToID,
             replyPreview: replyPreview,
             threadRootID: root,
-            threadReplyCount: threadReplyCount
+            threadReplyCount: threadReplyCount,
+            attachments: attachments
         )
     }
 
@@ -67,11 +69,13 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
         replyToID: Int? = nil,
         replyPreview: String? = nil,
         threadRootID: Int? = nil,
-        threadReplyCount: Int? = nil
+        threadReplyCount: Int? = nil,
+        attachments: [MediaAttachment] = []
     ) {
         self.id = id
         self.clientMessageId = clientMessageId
         self.content = content
+        self.attachments = attachments
         self.date = date
         self.sentAt = sentAt
         self.me = me
@@ -127,7 +131,8 @@ extension MessageItem {
             // root, so keep it before guessing from the quoted message: for a reply to a reply,
             // replyTo.id is not the root and would push the message out of the open thread.
             threadRootID: root == message.id ? nil : root,
-            threadReplyCount: message.thread?.replyCount
+            threadReplyCount: message.thread?.replyCount,
+            attachments: message.attachments
         )
     }
 
@@ -174,7 +179,10 @@ extension MessageItem {
             replyToID: incoming.replyToID ?? source.replyToID ?? replyToID,
             replyPreview: incoming.replyPreview ?? source.replyPreview ?? replyPreview,
             threadRootID: incoming.threadRootID ?? source.threadRootID ?? threadRootID,
-            threadReplyCount: incoming.threadReplyCount ?? source.threadReplyCount ?? threadReplyCount
+            threadReplyCount: incoming.threadReplyCount ?? source.threadReplyCount ?? threadReplyCount,
+            attachments: incoming.attachments.isEmpty
+                ? (source.attachments.isEmpty ? attachments : source.attachments)
+                : incoming.attachments
         )
     }
 

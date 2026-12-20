@@ -7,6 +7,7 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
     /// The root message of the thread this message belongs to; nil for a root itself.
     public var threadRootId: Int?
     public var content: String
+    public var attachments: [MediaAttachment]
     public var authorId: String
     public var timestamp: Int64
     public var createdAt: Date
@@ -25,6 +26,7 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         case clientMessageId = "client_message_id"
         case threadRootId = "thread_root_id"
         case content
+        case attachments
         case authorId = "author_id"
         case timestamp
         case createdAt = "created_at"
@@ -40,13 +42,15 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         authorId: String,
         timestamp: Int64,
         createdAt: Date,
-        thread: MessageThreadInfo? = nil
+        thread: MessageThreadInfo? = nil,
+        attachments: [MediaAttachment] = []
     ) {
         self.id = id
         self.chatId = chatId
         self.clientMessageId = clientMessageId
         self.threadRootId = threadRootId
         self.content = content
+        self.attachments = attachments
         self.authorId = authorId
         self.timestamp = timestamp
         self.createdAt = createdAt
@@ -60,6 +64,7 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         clientMessageId = try container.decodeIfPresent(String.self, forKey: .clientMessageId)
         threadRootId = try container.decodeIfPresent(Int.self, forKey: .threadRootId)
         content = try container.decodeIfPresent(String.self, forKey: .content) ?? ""
+        attachments = try container.decodeIfPresent([MediaAttachment].self, forKey: .attachments) ?? []
         authorId = try container.decodeIfPresent(String.self, forKey: .authorId) ?? ""
         timestamp = try container.decodeIfPresent(Int64.self, forKey: .timestamp) ?? 0
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? .distantPast

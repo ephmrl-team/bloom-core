@@ -30,6 +30,10 @@ public nonisolated struct DecryptedMessageWithReply: Codable, Identifiable, Hash
         message.content
     }
 
+    public var attachments: [MediaAttachment] {
+        message.attachments
+    }
+
     public var authorId: String {
         message.authorId
     }

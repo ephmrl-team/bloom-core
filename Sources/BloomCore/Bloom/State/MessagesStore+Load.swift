@@ -24,6 +24,7 @@ extension MessagesStore {
         }
         await loadLatest(backend)
         await loadNewer(backend)
+        await loadUnsent(backend)
         isLoading = false
         restoreSeenState()
         markIncomingAsSeen()

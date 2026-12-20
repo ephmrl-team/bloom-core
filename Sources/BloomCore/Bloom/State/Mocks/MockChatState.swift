@@ -10,6 +10,7 @@
         public var mutedChatIDs: Set<Int> = []
         public var pinnedChatIDs: Set<Int> = []
         public var pinnedAtByChatID: [Int: Date] = [:]
+        public var deletedChatIDs: Set<Int> = []
 
         public mutating func setMuted(_ chatID: Int, _ isMuted: Bool) {
             if isMuted {
@@ -32,7 +33,8 @@
             try? MockData.encodedChats(
                 mutedChatIDs: mutedChatIDs,
                 pinnedChatIDs: pinnedChatIDs,
-                pinnedAt: pinnedAtByChatID
+                pinnedAt: pinnedAtByChatID,
+                deletedChatIDs: deletedChatIDs
             )
         }
     }

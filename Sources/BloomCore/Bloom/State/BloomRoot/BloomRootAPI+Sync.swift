@@ -22,6 +22,29 @@ extension BloomRootAPI {
         refreshConnection()
         guard chatsObserver == nil else { return }
 
+        registerConnectionUpdates()
+
+        let observer = BloomRootChatsObserver { [weak self] in self?.deliverChats($0) }
+        chatsObserver = observer
+        client.registerChatsListener(observer)
+
+        let messages = BloomRootMessagesObserver { [weak self] in self?.onMessageUpdate?($0) }
+        messagesObserver = messages
+        client.registerMessagesListener(messages)
+
+        registerMessagesSeenUpdates()
+        registerMessagesDeletedUpdates()
+
+        let typing = BloomRootTypingObserver { [weak self] in self?.onTypingUpdate?($0) }
+        typingObserver = typing
+        client.registerTypingListener(typing)
+
+        client.startChatsSync()
+        refreshConnection()
+        refreshChats()
+    }
+
+    private func registerConnectionUpdates() {
         let connection = BloomRootConnectionListener { [weak self] connected in
             guard let self else { return }
             cachedConnected = connected
@@ -33,24 +56,6 @@ extension BloomRootAPI {
         }
         connectionObserver = connection
         client.registerConnectionListener(connection)
-
-        let observer = BloomRootChatsObserver { [weak self] in self?.deliverChats($0) }
-        chatsObserver = observer
-        client.registerChatsListener(observer)
-
-        let messages = BloomRootMessagesObserver { [weak self] in self?.onMessageUpdate?($0) }
-        messagesObserver = messages
-        client.registerMessagesListener(messages)
-
-        registerMessagesSeenUpdates()
-
-        let typing = BloomRootTypingObserver { [weak self] in self?.onTypingUpdate?($0) }
-        typingObserver = typing
-        client.registerTypingListener(typing)
-
-        client.startChatsSync()
-        refreshConnection()
-        refreshChats()
     }
 
     private func refreshConnection() {
@@ -71,6 +76,8 @@ extension BloomRootAPI {
         messagesObserver = nil
         client.unregisterMessagesSeenListener()
         messagesSeenObserver = nil
+        client.unregisterMessagesDeletedListener()
+        messagesDeletedObserver = nil
         client.unregisterTypingListener()
         typingObserver = nil
         client.unregisterConnectionListener()
@@ -85,6 +92,14 @@ extension BloomRootAPI {
         }
         messagesSeenObserver = seen
         client.registerMessagesSeenListener(seen)
+    }
+
+    private func registerMessagesDeletedUpdates() {
+        let deleted = BloomRootMessagesDeletedObserver { [weak self] event in
+            self?.onMessagesDeleted?(event)
+        }
+        messagesDeletedObserver = deleted
+        client.registerMessagesDeletedListener(deleted)
     }
 
     private func deliverChats(_ data: Data) {

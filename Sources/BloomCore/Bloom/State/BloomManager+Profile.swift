@@ -34,4 +34,23 @@ public extension BloomManager {
             return false
         }
     }
+
+    /// Uploads a new avatar and mirrors the updated user into the open chat list.
+    @discardableResult
+    func updateAvatar(data: Data, contentType: String) async -> User? {
+        do {
+            let user = try await backend.uploadAvatar(data: data, contentType: contentType)
+            currentUser = user
+            conversations = conversations.map { chat in
+                guard chat.recipient?.id == user.id else { return chat }
+                var chat = chat
+                chat.recipient = user
+                return chat
+            }
+            return user
+        } catch {
+            Logger.bloom.error("avatar upload failed: \(error, privacy: .public)")
+            return nil
+        }
+    }
 }

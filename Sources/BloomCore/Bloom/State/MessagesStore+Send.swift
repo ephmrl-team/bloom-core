@@ -8,13 +8,13 @@ import Foundation
 import OSLog
 
 @MainActor
-extension MessagesStore {
-    public nonisolated static func formatted(_ date: Date) -> String {
+public extension MessagesStore {
+    nonisolated static func formatted(_ date: Date) -> String {
         date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
     }
 
     @discardableResult
-    public func send(_ text: String, asReply: Bool = true) -> Task<Bool, Never> {
+    func send(_ text: String, asReply: Bool = true) -> Task<Bool, Never> {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty, let backend else { return Task { false } }
 
@@ -66,7 +66,7 @@ extension MessagesStore {
         )
     }
 
-    private func deliver(_ item: MessageItem, backend: any BloomAPI) async -> Bool {
+    internal func deliver(_ item: MessageItem, backend: any BloomAPI) async -> Bool {
         do {
             try await createPendingChatIfNeeded(backend)
         } catch {
@@ -83,10 +83,9 @@ extension MessagesStore {
         for attempt in 0 ..< Self.sendAttempts {
             guard dataIndexByID[item.id] != nil else { return true }
             do {
-                let message = try await backend.sendMessage(
-                    chatID: chatID,
-                    content: item.content,
-                    clientMessageID: item.clientMessageId ?? "",
+                let message = try await sendMessage(
+                    item,
+                    backend: backend,
                     replyToID: parentID > 0 ? parentID : -1
                 )
                 resolvePending(item, message: message)
@@ -113,7 +112,7 @@ extension MessagesStore {
     }
 
     /// Resends rows a failed send left on screen, reusing each row's client id.
-    public func retryUnsentMessages() async {
+    func retryUnsentMessages() async {
         guard !isRetryingUnsent, let backend, !unsentMessageIDs.isEmpty else { return }
         isRetryingUnsent = true
         defer { isRetryingUnsent = false }
@@ -127,12 +126,12 @@ extension MessagesStore {
         }
     }
 
-    public static let sendAttempts = 3
-    public static let sendRetryDelay = 400
+    static let sendAttempts = 3
+    static let sendRetryDelay = 400
 
     /// The loaded root of `id`'s flat thread. Walks `reply_to` so a stale
     /// immediate-parent `threadRootID` cannot open a second thread.
-    public func threadRoot(for id: Int) -> Int {
+    func threadRoot(for id: Int) -> Int {
         var current = id
         var seen = Set<Int>()
         while seen.insert(current).inserted, let item = message(withID: current) {
@@ -217,7 +216,7 @@ extension MessagesStore {
 
     /// A sync can return the message a lost send already stored: adopt the pending row instead
     /// of appending a duplicate, keeping its local quote and thread fallbacks.
-    public func adoptPending(for message: DecryptedMessageWithReply, in items: inout [MessageItem]) -> Bool {
+    func adoptPending(for message: DecryptedMessageWithReply, in items: inout [MessageItem]) -> Bool {
         guard let clientID = message.clientMessageId,
               let index = items.firstIndex(where: { $0.id < 0 && $0.clientMessageId == clientID })
         else { return false }
@@ -228,7 +227,7 @@ extension MessagesStore {
     }
 
     /// The server marks a message as read by the other side; the bubble shows the tick.
-    public func noteSeen(_ message: DecryptedMessageWithReply) {
+    func noteSeen(_ message: DecryptedMessageWithReply) {
         guard message.seen != nil else { return }
         lastSeenId = max(lastSeenId, message.id)
     }

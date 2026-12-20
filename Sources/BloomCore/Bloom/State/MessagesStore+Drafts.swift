@@ -1,0 +1,39 @@
+import Foundation
+import OSLog
+
+@MainActor
+public extension MessagesStore {
+    func loadDraft() async -> String {
+        guard chatID > 0, let backend else { return "" }
+        do {
+            return try await backend.getDraft(chatID: chatID).content
+        } catch {
+            Logger.bloom.error("draft load failed: \(error, privacy: .public)")
+            return ""
+        }
+    }
+
+    @discardableResult
+    func saveDraft(_ content: String) async -> Bool {
+        guard chatID > 0, let backend else { return false }
+        do {
+            _ = try await backend.saveDraft(chatID: chatID, content: content)
+            return true
+        } catch {
+            Logger.bloom.error("draft save failed: \(error, privacy: .public)")
+            return false
+        }
+    }
+
+    @discardableResult
+    func deleteDraft() async -> Bool {
+        guard chatID > 0, let backend else { return false }
+        do {
+            try await backend.deleteDraft(chatID: chatID)
+            return true
+        } catch {
+            Logger.bloom.error("draft delete failed: \(error, privacy: .public)")
+            return false
+        }
+    }
+}

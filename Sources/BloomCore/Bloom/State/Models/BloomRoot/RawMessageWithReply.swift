@@ -32,6 +32,14 @@ public nonisolated struct RawMessageWithReply: Codable, Identifiable, Hashable, 
         rawMessage.replyTo
     }
 
+    public var threadRootId: Int? {
+        rawMessage.threadRootId
+    }
+
+    public var clientMessageId: String? {
+        rawMessage.clientMessageId
+    }
+
     public enum CodingKeys: String, CodingKey {
         case replyTo = "reply_to"
         case replyToMessage = "reply_to_message"

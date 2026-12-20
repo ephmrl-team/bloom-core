@@ -45,6 +45,20 @@ extension BloomRootClient {
         return EditUserResponse(success: true, user: user)
     }
 
+    func getUserByUsername(username: String) async throws -> User {
+        let data = try await run { client in
+            try client.getUserByUsername(nil, username: username)
+        }
+        return try await BloomRootJSON.decode(User.self, from: data)
+    }
+
+    func uploadAvatar(data: Data, contentType: String) async throws -> User {
+        let userJSON = try await run { client in
+            try client.uploadAvatar(nil, data: data, contentType: contentType)
+        }
+        return try await BloomRootJSON.decode(User.self, from: userJSON)
+    }
+
     func searchUsers(query: String) async throws -> [User] {
         let data = try await run { client in
             try client.searchUsers(nil, query: query)

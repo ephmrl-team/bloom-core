@@ -14,6 +14,14 @@ struct SentMessage {
     let replyToID: Int
 }
 
+struct SentAttachmentMessage {
+    let chatID: Int
+    let content: String
+    let attachments: [MediaAttachment]
+    let clientMessageID: String
+    let replyToID: Int
+}
+
 @MainActor
 final class FakeAPI: BloomAPI {
     var onChatsUpdate: (@MainActor (Data) -> Void)?
@@ -21,6 +29,7 @@ final class FakeAPI: BloomAPI {
     var onConnectionUpdate: (@MainActor (Bool) -> Void)?
     var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)?
     var onMessagesSeen: (@MainActor (MessageSeenEvent) -> Void)?
+    var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
     var isConnected = true
 
@@ -50,6 +59,8 @@ final class FakeAPI: BloomAPI {
     private(set) var clearedRecoveryKey = false
     private(set) var deletedAccount = false
     private(set) var sentMessages: [SentMessage] = []
+    var sentAttachmentMessages: [SentAttachmentMessage] = []
+    var messageChatIDs: [Int: Int] = [:]
     private(set) var createChatCount = 0
     private(set) var messageRequests: [(beforeID: Int, sourceType: String)] = []
     struct ThreadRequest {

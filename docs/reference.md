@@ -11,7 +11,7 @@ exists so the rules loaded in every session stay short.
   `.swiftLanguageMode(.v5)`, `MemberImportVisibility` and `StrictConcurrency`.
 - Dependencies: `swift-collections` (`DequeModule`, from 1.6.0), `Bip39.swift` (`Bip39`, from 0.2.0) and the
   binary target `BloomRoot` fetched from the public `bloom-root` release asset
-  `v1.0.0-beta/BloomRoot.xcframework.zip` (iOS device, iOS Simulator, macOS arm64+x86_64); local `Binaries/` is ignored.
+  `v1.1.0-beta/BloomRoot.xcframework.zip` (iOS device, iOS Simulator, macOS arm64+x86_64); local `Binaries/` is ignored.
 - `BloomRoot` is an implementation detail: host apps import only `BloomCore`.
 - Host apps keep `Localizable.xcstrings`; `String(localized:)` resolves against `Bundle.main` in the app.
 
@@ -41,6 +41,9 @@ xcodebuild -scheme BloomCore -destination 'generic/platform=iOS' \
 - `Sources/BloomCore/Bloom/App/` — `AppMode`, `AppEnvironment`.
 - `Sources/BloomCore/Bloom/State/` — API protocol, BloomRoot client/operations/observers/models, `BloomManager`,
   `MessagesStore`, mocks (`#if DEBUG`), push coordinator, ordering, mnemonic, network monitor.
+  Operations cover auth, chats, messages, attachments, deletions, drafts, unsent retry, encrypted media,
+  moderation, presence, push and user profiles/avatars. Models mirror bloom-root JSON (`snake_case`, ISO 8601,
+  base64 `Data` for media waveforms/thumbnails).
 - `Sources/BloomCore/Bloom/Features/` — message grouping/rows, chat export, fingerprint trust, storage usage,
   phrase unlock, username rules, report reasons.
 - `Sources/BloomCore/Bloom/Helpers/` and `Extensions/` — Keychain, iCloud Keychain, initials, logger, string/emoji.

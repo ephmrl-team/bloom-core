@@ -9,6 +9,7 @@ final class BloomRootAPI: BloomAPI {
     var onConnectionUpdate: (@MainActor (Bool) -> Void)?
     var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)?
     var onMessagesSeen: (@MainActor (MessageSeenEvent) -> Void)?
+    var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
 
     let client: BloomRootClient
@@ -21,6 +22,7 @@ final class BloomRootAPI: BloomAPI {
     var connectionObserver: BloomRootConnectionListener?
     var messagesObserver: BloomRootMessagesObserver?
     var messagesSeenObserver: BloomRootMessagesSeenObserver?
+    var messagesDeletedObserver: BloomRootMessagesDeletedObserver?
     var typingObserver: BloomRootTypingObserver?
 
     var isConnected: Bool {

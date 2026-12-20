@@ -68,14 +68,17 @@
         ]
 
         public static func encodedChats(
-            mutedChatIDs: Set<Int> = [], pinnedChatIDs: Set<Int> = [], pinnedAt: [Int: Date] = [:]
+            mutedChatIDs: Set<Int> = [],
+            pinnedChatIDs: Set<Int> = [],
+            pinnedAt: [Int: Date] = [:],
+            deletedChatIDs: Set<Int> = []
         ) throws -> Data {
             let count: Int = switch MockScenario.current {
             case .empty: 0
             case .normal, .error: people.count
             case .large: 40
             }
-            let chats = (0 ..< count).map {
+            let chats = (0 ..< count).filter { !deletedChatIDs.contains($0 + 1) }.map {
                 makeChat(
                     index: $0,
                     isMuted: mutedChatIDs.contains($0 + 1),

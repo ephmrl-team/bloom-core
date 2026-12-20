@@ -81,6 +81,15 @@ public extension BloomManager {
         }
     }
 
+    func user(username: String) async -> User? {
+        do {
+            return try await backend.userByUsername(username)
+        } catch {
+            Logger.bloom.error("user load failed: \(error, privacy: .public)")
+            return nil
+        }
+    }
+
     func freshUser(id: String) async -> User? {
         do {
             return try await backend.freshUser(id: id)
