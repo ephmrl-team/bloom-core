@@ -18,7 +18,7 @@ public extension BloomManager {
         hasLoadedChats = false
         activeMessagesStore = nil
         lastMessagesStore = nil
-        FingerprintTrustStore.shared.clearAll()
+        clearTrustStore()
     }
 
     func resetSavedRecoveryKey() {

@@ -13,6 +13,7 @@ final class BloomRootAPI: BloomAPI {
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
 
     let client: BloomRootClient
+    let eventQueue = BloomRootEventQueue()
     var cachedConnected = false
     private(set) var recoveryKeySaveFailed = false
     /// False until the first chat payload arrives, so a late connection can refill a skeleton screen.

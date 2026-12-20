@@ -7,6 +7,10 @@ public extension MessagesStore {
     func applyDeletion(messageIDs: [Int]) {
         guard !messageIDs.isEmpty else { return }
         let removed = Set(messageIDs)
+        if let target = replyTarget, removed.contains(target.id) {
+            replyTarget = nil
+        }
+        clearUnsent(removed)
         removeItems { removed.contains($0.id) }
     }
 

@@ -15,7 +15,7 @@ public enum PhraseUnlock {
         var error: NSError?
         // No biometrics or passcode on this device: never lock the owner out of their own phrase.
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            return true
+            return error?.code == LAError.Code.passcodeNotSet.rawValue
         }
 
         do {

@@ -133,7 +133,7 @@ extension MessagesStore {
     private func dropTyping() {
         typingRemovalTask?.cancel()
         typingRemovalTask = nil
-        peerIsTyping = false
+        setPeerTypingState(false)
         typingRenderID = nil
     }
 

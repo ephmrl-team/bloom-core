@@ -3,9 +3,10 @@ import Foundation
 
 final class BloomRootConnectionListener: NSObject, ClientConnectionListenerProtocol, @unchecked Sendable {
     private let onChange: @MainActor @Sendable (Bool) -> Void
-    private let queue = BloomRootEventQueue()
+    private let queue: BloomRootEventQueue
 
-    init(onChange: @escaping @MainActor @Sendable (Bool) -> Void) {
+    init(queue: BloomRootEventQueue, onChange: @escaping @MainActor @Sendable (Bool) -> Void) {
+        self.queue = queue
         self.onChange = onChange
     }
 

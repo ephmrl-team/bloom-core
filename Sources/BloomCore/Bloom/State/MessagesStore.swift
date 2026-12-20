@@ -29,7 +29,7 @@ public final class MessagesStore {
     public var isLoading = false
     public var isLoadingOlder = false
     @ObservationIgnored var isSyncing = false
-    @ObservationIgnored var isRetryingUnsent = false
+    public private(set) var isRetryingUnsent = false
     public var loadFailed = false
     public var hasMore = false
     public var lastSeenId = 0
@@ -47,12 +47,12 @@ public final class MessagesStore {
     @ObservationIgnored var sentSeenIDs: Set<Int> = []
     @ObservationIgnored var seenFlushTask: Task<Void, Never>?
     @ObservationIgnored var createChatTask: Task<Void, any Error>?
-    @ObservationIgnored var peerIsTyping = false
+    public private(set) var peerIsTyping = false
     @ObservationIgnored var typingRenderID: UUID?
     @ObservationIgnored var typingRemovalTask: Task<Void, Never>?
     public var replyTarget: MessageItem?
     /// Pending rows whose send has not confirmed; retried when the connection returns.
-    @ObservationIgnored var unsentMessageIDs: Set<Int> = []
+    public private(set) var unsentMessageIDs: Set<Int> = []
     /// The root of the thread currently open over the feed; nil while the feed is showing.
     public var threadRootID: Int?
     public static let typingItemID = Int.min
@@ -161,5 +161,25 @@ public final class MessagesStore {
 
     public func clearAppearing(_ id: UUID) {
         appearingMessageIDs.remove(id)
+    }
+
+    func markUnsent(_ id: Int) {
+        unsentMessageIDs.insert(id)
+    }
+
+    func clearUnsent(_ id: Int) {
+        unsentMessageIDs.remove(id)
+    }
+
+    func clearUnsent(_ ids: Set<Int>) {
+        unsentMessageIDs.subtract(ids)
+    }
+
+    func setRetryingUnsent(_ value: Bool) {
+        isRetryingUnsent = value
+    }
+
+    func setPeerTypingState(_ value: Bool) {
+        peerIsTyping = value
     }
 }

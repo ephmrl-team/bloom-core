@@ -34,7 +34,7 @@ extension MessagesStore {
             threadRootID: rootID,
             attachments: message.attachments
         )
-        unsentMessageIDs.insert(pendingID)
+        markUnsent(pendingID)
         appendItem(item)
     }
 }

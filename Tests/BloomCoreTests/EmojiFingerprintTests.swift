@@ -130,7 +130,7 @@ struct EmojiFingerprintTests {
     }
 }
 
-private final class MemoryFingerprintTrustStorage: FingerprintTrustStorage {
+final class MemoryFingerprintTrustStorage: FingerprintTrustStorage {
     private var records: [String: String] = [:]
 
     func load() -> [String: String] {

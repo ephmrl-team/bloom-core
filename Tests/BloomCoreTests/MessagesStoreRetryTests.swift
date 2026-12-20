@@ -45,7 +45,7 @@ struct MessagesStoreRetryTests {
             MessageItem(id: 1, content: "older", date: "", me: false),
             pending,
         ])
-        store.unsentMessageIDs.insert(-1)
+        store.markUnsent(-1)
 
         await store.sync()
 

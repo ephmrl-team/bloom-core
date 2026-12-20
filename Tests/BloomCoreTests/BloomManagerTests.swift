@@ -141,12 +141,12 @@ struct BloomManagerTests {
     func logoutClearsSession() async throws {
         let api = FakeAPI()
         api.loginData = try Fixtures.userJSON(Fixtures.user())
-        let manager = BloomManager(backend: api)
+        let trustStore = FingerprintTrustStore(storage: MemoryFingerprintTrustStorage())
+        trustStore.markVerified(userID: "user_1", hex: "abc")
+        let manager = BloomManager(backend: api, trustStore: trustStore)
         _ = await manager.loginUser(recoveryKey: "key")
         try api.onChatsUpdate?(Fixtures.chatsJSON([1]))
-
         await manager.logout()
-
         #expect(manager.currentUser == nil)
         #expect(manager.conversations.isEmpty)
         #expect(api.clearedCredentials)
@@ -154,6 +154,7 @@ struct BloomManagerTests {
         #expect(api.userUpdateStopCount == 1)
         #expect(api.onChatsUpdate == nil)
         #expect(manager.checkSession() == false)
+        #expect(trustStore.status(for: "user_1", currentHex: "abc") == .unverified)
     }
 
     @Test("Clears the iCloud recovery key after deleting the account")

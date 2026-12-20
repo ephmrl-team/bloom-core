@@ -4,9 +4,10 @@ import OSLog
 
 final class BloomRootMessagesSeenObserver: NSObject, ClientMessagesSeenListenerProtocol, @unchecked Sendable {
     private let onSeen: @MainActor @Sendable (MessageSeenEvent) -> Void
-    private let queue = BloomRootEventQueue()
+    private let queue: BloomRootEventQueue
 
-    init(onSeen: @escaping @MainActor @Sendable (MessageSeenEvent) -> Void) {
+    init(queue: BloomRootEventQueue, onSeen: @escaping @MainActor @Sendable (MessageSeenEvent) -> Void) {
+        self.queue = queue
         self.onSeen = onSeen
     }
 

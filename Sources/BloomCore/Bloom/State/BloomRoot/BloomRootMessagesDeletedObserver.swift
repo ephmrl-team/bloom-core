@@ -4,9 +4,13 @@ import OSLog
 
 final class BloomRootMessagesDeletedObserver: NSObject, ClientMessagesDeletedListenerProtocol, @unchecked Sendable {
     private let onDeleted: @MainActor @Sendable (MessageDeletedEvent) -> Void
-    private let queue = BloomRootEventQueue()
+    private let queue: BloomRootEventQueue
 
-    init(onDeleted: @escaping @MainActor @Sendable (MessageDeletedEvent) -> Void) {
+    init(
+        queue: BloomRootEventQueue,
+        onDeleted: @escaping @MainActor @Sendable (MessageDeletedEvent) -> Void
+    ) {
+        self.queue = queue
         self.onDeleted = onDeleted
     }
 

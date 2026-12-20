@@ -22,12 +22,7 @@ public extension BloomManager {
         do {
             let user = try await backend.editUser(request)
             currentUser = user
-            conversations = conversations.map { chat in
-                guard chat.recipient?.id == user.id else { return chat }
-                var chat = chat
-                chat.recipient = user
-                return chat
-            }
+            mirrorUser(user)
             return true
         } catch {
             Logger.bloom.error("profile edit failed: \(error, privacy: .private)")
@@ -41,16 +36,24 @@ public extension BloomManager {
         do {
             let user = try await backend.uploadAvatar(data: data, contentType: contentType)
             currentUser = user
-            conversations = conversations.map { chat in
-                guard chat.recipient?.id == user.id else { return chat }
-                var chat = chat
-                chat.recipient = user
-                return chat
-            }
+            mirrorUser(user)
             return user
         } catch {
             Logger.bloom.error("avatar upload failed: \(error, privacy: .private)")
             return nil
+        }
+    }
+
+    private func mirrorUser(_ user: User) {
+        conversations = conversations.map { chat in
+            var chat = chat
+            if chat.me?.id == user.id {
+                chat.me = user
+            }
+            if chat.recipient?.id == user.id {
+                chat.recipient = user
+            }
+            return chat
         }
     }
 }

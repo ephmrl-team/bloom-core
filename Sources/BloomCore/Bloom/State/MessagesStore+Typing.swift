@@ -18,7 +18,7 @@ extension MessagesStore {
         typingRemovalTask?.cancel()
         typingRemovalTask = nil
         guard !peerIsTyping else { return }
-        peerIsTyping = true
+        setPeerTypingState(true)
         // A stop event keeps the bubble for a moment; a message can still morph it.
         guard dataIndexByID[Self.typingItemID] == nil else { return }
         let item = MessageItem(
@@ -35,7 +35,7 @@ extension MessagesStore {
 
     private func endTyping() {
         guard peerIsTyping else { return }
-        peerIsTyping = false
+        setPeerTypingState(false)
         typingRemovalTask?.cancel()
         typingRemovalTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(300))

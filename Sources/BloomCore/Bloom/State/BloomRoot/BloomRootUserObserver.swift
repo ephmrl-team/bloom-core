@@ -4,9 +4,10 @@ import OSLog
 
 final class BloomRootUserObserver: NSObject, ClientUserListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (User) -> Void
-    private let queue = BloomRootEventQueue()
+    private let queue: BloomRootEventQueue
 
-    init(onUpdate: @escaping @MainActor @Sendable (User) -> Void) {
+    init(queue: BloomRootEventQueue, onUpdate: @escaping @MainActor @Sendable (User) -> Void) {
+        self.queue = queue
         self.onUpdate = onUpdate
     }
 

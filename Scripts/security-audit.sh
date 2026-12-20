@@ -47,7 +47,7 @@ if [ -n "$icloud_sync_hits" ]; then
 fi
 check "force try / force cast in library code"       'try!|[^a-zA-Z]as!\s'           "$SRC"
 check "secrets-looking literals"                     '(api[_-]?key|secret|token|password)[[:space:]]*[:=][[:space:]]*"[^"]+"' "$SRC"
-check "public error logging in library code"         'Logger\.bloom\.[a-zA-Z]+\(.*\\\([^)]*\b(error|localizedDescription)\b[^)]*privacy:[[:space:]]*\.public' "$SRC"
+check "public error logging in library code"         '\\\([^)]*\b(error|localizedDescription)\b[^)]*privacy:[[:space:]]*\.public' "$SRC"
 check "Task.sleep in tests"                          'Task\.sleep'                   Tests
 check "UserDefaults.standard in library code"        'UserDefaults\.standard'        "$SRC"
 

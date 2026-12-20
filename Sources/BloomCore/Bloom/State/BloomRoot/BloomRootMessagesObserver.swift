@@ -4,9 +4,13 @@ import OSLog
 
 final class BloomRootMessagesObserver: NSObject, ClientMessagesListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (DecryptedMessageWithReply) -> Void
-    private let queue = BloomRootEventQueue()
+    private let queue: BloomRootEventQueue
 
-    init(onUpdate: @escaping @MainActor @Sendable (DecryptedMessageWithReply) -> Void) {
+    init(
+        queue: BloomRootEventQueue,
+        onUpdate: @escaping @MainActor @Sendable (DecryptedMessageWithReply) -> Void
+    ) {
+        self.queue = queue
         self.onUpdate = onUpdate
     }
 

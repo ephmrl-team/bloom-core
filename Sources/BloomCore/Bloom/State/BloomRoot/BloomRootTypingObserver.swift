@@ -4,9 +4,10 @@ import OSLog
 
 final class BloomRootTypingObserver: NSObject, ClientTypingListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (TypingUpdateEvent) -> Void
-    private let queue = BloomRootEventQueue()
+    private let queue: BloomRootEventQueue
 
-    init(onUpdate: @escaping @MainActor @Sendable (TypingUpdateEvent) -> Void) {
+    init(queue: BloomRootEventQueue, onUpdate: @escaping @MainActor @Sendable (TypingUpdateEvent) -> Void) {
+        self.queue = queue
         self.onUpdate = onUpdate
     }
 

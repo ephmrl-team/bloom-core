@@ -199,4 +199,19 @@ struct RootFeaturesTests {
         #expect(await store.deleteMessage(2))
         #expect(store.data.map(\.id) == [1])
     }
+
+    @Test("Clears reply target and unsent state when a message is deleted")
+    func deletionClearsReplyAndUnsent() {
+        let store = MessagesStore()
+        let target = MessageItem(id: 7, content: "parent", date: "", me: false)
+        store.replaceAll([target])
+        store.beginReply(target)
+        store.markUnsent(7)
+
+        store.applyDeletion(messageIDs: [7])
+
+        #expect(store.data.isEmpty)
+        #expect(store.replyTarget == nil)
+        #expect(store.unsentMessageIDs.isEmpty)
+    }
 }

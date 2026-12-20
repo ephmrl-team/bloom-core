@@ -8,7 +8,7 @@ extension BloomRootAPI {
 
         userGeneration &+= 1
         let generation = userGeneration
-        let observer = BloomRootUserObserver { [weak self] user in
+        let observer = BloomRootUserObserver(queue: eventQueue) { [weak self] user in
             guard let self, userGeneration == generation else { return }
             onUserUpdate?(user)
         }
@@ -39,7 +39,7 @@ extension BloomRootAPI {
     }
 
     private func registerChatsUpdates(generation: Int) {
-        let chats = BloomRootChatsObserver { [weak self] in
+        let chats = BloomRootChatsObserver(queue: eventQueue) { [weak self] in
             self?.deliverChats($0, generation: generation)
         }
         chatsObserver = chats
@@ -47,7 +47,7 @@ extension BloomRootAPI {
     }
 
     private func registerMessagesUpdates(generation: Int) {
-        let messages = BloomRootMessagesObserver { [weak self] message in
+        let messages = BloomRootMessagesObserver(queue: eventQueue) { [weak self] message in
             guard let self, syncGeneration == generation else { return }
             onMessageUpdate?(message)
         }
@@ -56,7 +56,7 @@ extension BloomRootAPI {
     }
 
     private func registerTypingUpdates(generation: Int) {
-        let typing = BloomRootTypingObserver { [weak self] event in
+        let typing = BloomRootTypingObserver(queue: eventQueue) { [weak self] event in
             guard let self, syncGeneration == generation else { return }
             onTypingUpdate?(event)
         }
@@ -65,7 +65,7 @@ extension BloomRootAPI {
     }
 
     private func registerConnectionUpdates(generation: Int) {
-        let connection = BloomRootConnectionListener { [weak self] connected in
+        let connection = BloomRootConnectionListener(queue: eventQueue) { [weak self] connected in
             guard let self, syncGeneration == generation else { return }
             cachedConnected = connected
             onConnectionUpdate?(connected)
@@ -114,7 +114,7 @@ extension BloomRootAPI {
     }
 
     private func registerMessagesSeenUpdates(generation: Int) {
-        let seen = BloomRootMessagesSeenObserver { [weak self] event in
+        let seen = BloomRootMessagesSeenObserver(queue: eventQueue) { [weak self] event in
             guard let self, syncGeneration == generation else { return }
             onMessagesSeen?(event)
         }
@@ -123,7 +123,7 @@ extension BloomRootAPI {
     }
 
     private func registerMessagesDeletedUpdates(generation: Int) {
-        let deleted = BloomRootMessagesDeletedObserver { [weak self] event in
+        let deleted = BloomRootMessagesDeletedObserver(queue: eventQueue) { [weak self] event in
             guard let self, syncGeneration == generation else { return }
             onMessagesDeleted?(event)
         }

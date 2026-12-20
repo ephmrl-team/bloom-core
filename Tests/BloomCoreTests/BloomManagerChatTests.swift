@@ -171,4 +171,33 @@ struct BloomManagerChatTests {
 
         #expect(store.data.map(\.me) == [true, false])
     }
+
+    @Test("Mirrors a profile update into both me and recipient on chats")
+    func profileUpdateMirrorsMeAndRecipient() async {
+        let api = FakeAPI()
+        let manager = BloomManager(backend: api)
+        let oldMe = Fixtures.user("user_me", name: "Old")
+        let oldRecipient = Fixtures.user("user_1", name: "Ann")
+        let updated = Fixtures.user("user_me", name: "New")
+        api.editUserResult = .success(updated)
+        manager.conversations = [
+            ChatResponse(
+                rawChat: RawChat(
+                    id: 1,
+                    members: nil,
+                    handshake: nil,
+                    title: nil,
+                    type: "direct",
+                    createdAt: Date(timeIntervalSince1970: 1_700_000_000)
+                ),
+                me: oldMe,
+                recipient: oldRecipient
+            ),
+        ]
+
+        #expect(await manager.updateProfile(username: "new", displayName: "New", description: nil))
+
+        #expect(manager.conversations.first?.me?.displayName == "New")
+        #expect(manager.conversations.first?.recipient?.displayName == "Ann")
+    }
 }

@@ -19,7 +19,10 @@ public enum ICloudKeychain {
 
         let updateStatus = SecItemUpdate(
             query as CFDictionary,
-            [kSecValueData as String: data] as CFDictionary
+            [
+                kSecValueData as String: data,
+                kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlocked,
+            ] as CFDictionary
         )
         if updateStatus == errSecSuccess {
             return

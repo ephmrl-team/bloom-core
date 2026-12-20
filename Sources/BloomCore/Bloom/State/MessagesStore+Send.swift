@@ -89,7 +89,7 @@ public extension MessagesStore {
                     replyToID: parentID > 0 ? parentID : -1
                 )
                 resolvePending(item, message: message)
-                unsentMessageIDs.remove(item.id)
+                clearUnsent(item.id)
                 onMessageSent?(chatID, message)
                 return true
             } catch {
@@ -109,7 +109,7 @@ public extension MessagesStore {
     private func finishSendFailure(_ item: MessageItem, error: any Error) async {
         // The row stays: the server may have stored the message even though its response was
         // lost. The echo or a sync resolves it; until then the bubble keeps its sending pill.
-        unsentMessageIDs.insert(item.id)
+        markUnsent(item.id)
         Logger.bloom.error("message send failed: \(error, privacy: .private)")
         await sync()
     }
@@ -117,15 +117,15 @@ public extension MessagesStore {
     /// Resends rows a failed send left on screen, reusing each row's client id.
     func retryUnsentMessages() async {
         guard !isRetryingUnsent, let backend, !unsentMessageIDs.isEmpty else { return }
-        isRetryingUnsent = true
-        defer { isRetryingUnsent = false }
+        setRetryingUnsent(true)
+        defer { setRetryingUnsent(false) }
         // Retry in display order so server ids assigned in order keep the confirmed list sorted.
         let pendingIDs = unsentMessageIDs.sorted {
             (dataIndexByID[$0] ?? Int.max) < (dataIndexByID[$1] ?? Int.max)
         }
         for id in pendingIDs {
             guard let item = message(withID: id) else {
-                unsentMessageIDs.remove(id)
+                clearUnsent(id)
                 continue
             }
             _ = await deliver(item, backend: backend)
@@ -176,7 +176,7 @@ public extension MessagesStore {
             ?? item.clientMessageId.flatMap { clientIndexByID[$0] }
             .flatMap { data.indices.contains($0) && data[$0].id < 0 ? $0 : nil }
         let existingIndex = dataIndexByID[message.id]
-        unsentMessageIDs.remove(item.id)
+        clearUnsent(item.id)
         defer {
             noteSeen(message)
             ensureConfirmedOrder()
@@ -227,7 +227,7 @@ public extension MessagesStore {
         else { return false }
         let pending = items[index]
         items[index] = pending.merging(message, currentUserID: currentUserID)
-        unsentMessageIDs.remove(pending.id)
+        clearUnsent(pending.id)
         return true
     }
 

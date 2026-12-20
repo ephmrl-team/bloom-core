@@ -32,6 +32,7 @@ public final class BloomManager {
     public var typingChatIDs: Set<Int> = []
 
     @ObservationIgnored public let backend: any BloomAPI
+    @ObservationIgnored private let trustStore: FingerprintTrustStore
     @ObservationIgnored var typingExpiryTasks: [Int: Task<Void, Never>] = [:]
     @ObservationIgnored public weak var activeMessagesStore: MessagesStore?
     /// Kept after the chat closes so the profile can estimate the export size.
@@ -51,6 +52,10 @@ public final class BloomManager {
         backend.clearRecoveryKeySaveFailure()
     }
 
+    func clearTrustStore() {
+        trustStore.clearAll()
+    }
+
     public func bloomRootMemory() async -> BloomRootMemory {
         await backend.bloomRootMemory()
     }
@@ -63,8 +68,9 @@ public final class BloomManager {
         backend.freeMemory()
     }
 
-    public init(backend: any BloomAPI) {
+    public init(backend: any BloomAPI, trustStore: FingerprintTrustStore = .shared) {
         self.backend = backend
+        self.trustStore = trustStore
         isConnected = backend.isConnected
 
         backend.onUserUpdate = { [weak self] user in self?.currentUser = user }
