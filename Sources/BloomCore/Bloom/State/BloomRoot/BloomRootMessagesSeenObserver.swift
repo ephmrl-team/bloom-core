@@ -3,9 +3,10 @@ import Foundation
 import OSLog
 
 final class BloomRootMessagesSeenObserver: NSObject, ClientMessagesSeenListenerProtocol, @unchecked Sendable {
-    private let onSeen: @MainActor (MessageSeenEvent) -> Void
+    private let onSeen: @MainActor @Sendable (MessageSeenEvent) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onSeen: @escaping @MainActor (MessageSeenEvent) -> Void) {
+    init(onSeen: @escaping @MainActor @Sendable (MessageSeenEvent) -> Void) {
         self.onSeen = onSeen
     }
 
@@ -13,7 +14,7 @@ final class BloomRootMessagesSeenObserver: NSObject, ClientMessagesSeenListenerP
         guard let messagesSeenJSON else { return }
 
         let seen = onSeen
-        Task {
+        queue.enqueue {
             do {
                 let event = try await BloomRootJSON.decode(
                     MessageSeenEvent.self,

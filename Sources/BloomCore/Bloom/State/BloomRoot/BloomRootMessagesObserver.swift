@@ -3,9 +3,10 @@ import Foundation
 import OSLog
 
 final class BloomRootMessagesObserver: NSObject, ClientMessagesListenerProtocol, @unchecked Sendable {
-    private let onUpdate: @MainActor (DecryptedMessageWithReply) -> Void
+    private let onUpdate: @MainActor @Sendable (DecryptedMessageWithReply) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onUpdate: @escaping @MainActor (DecryptedMessageWithReply) -> Void) {
+    init(onUpdate: @escaping @MainActor @Sendable (DecryptedMessageWithReply) -> Void) {
         self.onUpdate = onUpdate
     }
 
@@ -13,7 +14,7 @@ final class BloomRootMessagesObserver: NSObject, ClientMessagesListenerProtocol,
         guard let messageJSON else { return }
 
         let update = onUpdate
-        Task {
+        queue.enqueue {
             do {
                 let message = try await BloomRootJSON.decode(
                     DecryptedMessageWithReply.self,

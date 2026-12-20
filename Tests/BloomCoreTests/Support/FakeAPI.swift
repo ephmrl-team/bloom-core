@@ -34,6 +34,7 @@ final class FakeAPI: BloomAPI {
     var isConnected = true
 
     var initializeError: Error?
+    var initializeDelay: Duration?
     var restoreData: Data?
     var restoreError: Error?
     var registerResult: (recoveryPhrase: String?, userJSON: Data)?
@@ -86,6 +87,9 @@ final class FakeAPI: BloomAPI {
 
     func initialize() async throws {
         initializeCount += 1
+        if let initializeDelay {
+            try? await Task.sleep(for: initializeDelay)
+        }
         if let initializeError {
             throw initializeError
         }

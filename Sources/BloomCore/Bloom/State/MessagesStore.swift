@@ -21,37 +21,37 @@ public final class MessagesStore {
     public var removedRowIDs: [MessageRow.RowID] = []
     public var rowsStructureChanged = false
     public var rowsTypingMorph = false
-    public var rowIndexByRenderID: [UUID: Int] = [:]
-    public var dataIndexByID: [Int: Int] = [:]
-    public var clientIndexByID: [String: Int] = [:]
-    public var lastIncomingID = 0
+    @ObservationIgnored var rowIndexByRenderID: [UUID: Int] = [:]
+    @ObservationIgnored var dataIndexByID: [Int: Int] = [:]
+    @ObservationIgnored var clientIndexByID: [String: Int] = [:]
+    @ObservationIgnored var lastIncomingID = 0
     public private(set) var appearingMessageIDs: Set<UUID> = []
     public var isLoading = false
     public var isLoadingOlder = false
-    public var isSyncing = false
-    public var isRetryingUnsent = false
+    @ObservationIgnored var isSyncing = false
+    @ObservationIgnored var isRetryingUnsent = false
     public var loadFailed = false
     public var hasMore = false
     public var lastSeenId = 0
 
     public var chatID: Int
     public var chat: ChatResponse?
-    public let backend: (any BloomAPI)?
-    public let currentUserID: String
-    public var pendingRecipient: User?
-    public let onChatCreated: (@MainActor (Int, ChatResponse) -> Void)?
-    public let onMessageSent: (@MainActor (Int, DecryptedMessageWithReply) -> Void)?
-    public var nextPendingID = -1
-    public var pendingSeenIDs: Set<Int> = []
-    public var sentSeenIDs: Set<Int> = []
-    public var seenFlushTask: Task<Void, Never>?
-    public var createChatTask: Task<Void, any Error>?
-    public var peerIsTyping = false
-    public var typingRenderID: UUID?
-    public var typingRemovalTask: Task<Void, Never>?
+    let backend: (any BloomAPI)?
+    let currentUserID: String
+    @ObservationIgnored var pendingRecipient: User?
+    let onChatCreated: (@MainActor (Int, ChatResponse) -> Void)?
+    let onMessageSent: (@MainActor (Int, DecryptedMessageWithReply) -> Void)?
+    @ObservationIgnored var nextPendingID = -1
+    @ObservationIgnored var pendingSeenIDs: Set<Int> = []
+    @ObservationIgnored var sentSeenIDs: Set<Int> = []
+    @ObservationIgnored var seenFlushTask: Task<Void, Never>?
+    @ObservationIgnored var createChatTask: Task<Void, any Error>?
+    @ObservationIgnored var peerIsTyping = false
+    @ObservationIgnored var typingRenderID: UUID?
+    @ObservationIgnored var typingRemovalTask: Task<Void, Never>?
     public var replyTarget: MessageItem?
     /// Pending rows whose send has not confirmed; retried when the connection returns.
-    public var unsentMessageIDs: Set<Int> = []
+    @ObservationIgnored var unsentMessageIDs: Set<Int> = []
     /// The root of the thread currently open over the feed; nil while the feed is showing.
     public var threadRootID: Int?
     public static let typingItemID = Int.min

@@ -2,17 +2,19 @@ import BloomRoot
 import Foundation
 
 final class BloomRootChatsObserver: NSObject, ClientChatsListenerProtocol, @unchecked Sendable {
-    private let onUpdate: @MainActor (Data) -> Void
+    private let onUpdate: @MainActor @Sendable (Data) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onUpdate: @escaping @MainActor (Data) -> Void) {
+    init(onUpdate: @escaping @MainActor @Sendable (Data) -> Void) {
         self.onUpdate = onUpdate
     }
 
     func onChatsUpdated(_ chatsJSON: Data?) {
         guard let data = chatsJSON else { return }
 
-        Task { @MainActor in
-            self.onUpdate(data)
+        let update = onUpdate
+        queue.enqueue {
+            await MainActor.run { update(data) }
         }
     }
 }

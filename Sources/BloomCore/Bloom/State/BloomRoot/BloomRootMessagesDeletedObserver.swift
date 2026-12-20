@@ -3,9 +3,10 @@ import Foundation
 import OSLog
 
 final class BloomRootMessagesDeletedObserver: NSObject, ClientMessagesDeletedListenerProtocol, @unchecked Sendable {
-    private let onDeleted: @MainActor (MessageDeletedEvent) -> Void
+    private let onDeleted: @MainActor @Sendable (MessageDeletedEvent) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onDeleted: @escaping @MainActor (MessageDeletedEvent) -> Void) {
+    init(onDeleted: @escaping @MainActor @Sendable (MessageDeletedEvent) -> Void) {
         self.onDeleted = onDeleted
     }
 
@@ -13,7 +14,7 @@ final class BloomRootMessagesDeletedObserver: NSObject, ClientMessagesDeletedLis
         guard let messagesDeletedJSON else { return }
 
         let deleted = onDeleted
-        Task {
+        queue.enqueue {
             do {
                 let event = try await BloomRootJSON.decode(
                     MessageDeletedEvent.self,

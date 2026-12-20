@@ -193,4 +193,52 @@ struct BloomManagerTests {
 
         #expect(manager.checkSession())
     }
+
+    @Test("Waits for backend startup before logging in")
+    func loginWaitsForStartup() async throws {
+        let api = FakeAPI()
+        api.initializeDelay = .milliseconds(200)
+        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        let manager = BloomManager(backend: api)
+
+        let login = Task { await manager.loginUser(recoveryKey: "key") }
+        try await Task.sleep(for: .milliseconds(50))
+
+        #expect(api.loginKeys.isEmpty)
+
+        let user = await login.value
+        #expect(user?.id == "user_me")
+        #expect(api.initializeCount == 1)
+        #expect(api.loginKeys == ["key"])
+    }
+
+    @Test("Coalesces concurrent start calls")
+    func concurrentStartRunsOnce() async {
+        let api = FakeAPI()
+        let manager = BloomManager(backend: api)
+        #expect(await eventually { manager.startup == .ready })
+        api.initializeDelay = .milliseconds(100)
+
+        let first = Task { await manager.start() }
+        let second = Task { await manager.start() }
+        await first.value
+        await second.value
+
+        #expect(api.initializeCount == 2)
+        #expect(manager.startup == .ready)
+    }
+
+    @Test("Ignores connection updates after sync stops")
+    func ignoresConnectionAfterStop() async throws {
+        let api = FakeAPI()
+        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        let manager = BloomManager(backend: api)
+        _ = await manager.loginUser(recoveryKey: "key")
+        #expect(manager.isConnected)
+
+        manager.stopSyncingChats()
+        api.onConnectionUpdate?(true)
+
+        #expect(manager.isConnected == false)
+    }
 }

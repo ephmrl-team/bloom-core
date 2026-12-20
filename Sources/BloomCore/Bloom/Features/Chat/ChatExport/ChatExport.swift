@@ -92,10 +92,15 @@ public nonisolated enum ChatExport {
 
     /// Deletes a file this type wrote, so exported chat data does not linger in the temporary directory.
     public nonisolated static func removeFile(at url: URL) {
-        guard url.path.hasPrefix(exportDirectory.path) else { return }
-        let directory = url.deletingLastPathComponent()
-        try? FileManager.default.removeItem(at: url)
-        if directory.deletingLastPathComponent().standardizedFileURL == exportDirectory.standardizedFileURL {
+        let root = exportDirectory.resolvingSymlinksInPath().standardizedFileURL
+        let target = url.resolvingSymlinksInPath().standardizedFileURL
+        let rootComponents = root.pathComponents
+        guard target.pathComponents.starts(with: rootComponents),
+              target.pathComponents.count == rootComponents.count + 2
+        else { return }
+        let directory = target.deletingLastPathComponent()
+        try? FileManager.default.removeItem(at: target)
+        if directory.deletingLastPathComponent() == root {
             try? FileManager.default.removeItem(at: directory)
         }
     }

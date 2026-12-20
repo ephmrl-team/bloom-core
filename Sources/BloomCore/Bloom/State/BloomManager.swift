@@ -32,12 +32,14 @@ public final class BloomManager {
     public var typingChatIDs: Set<Int> = []
 
     @ObservationIgnored public let backend: any BloomAPI
-    @ObservationIgnored public var typingExpiryTasks: [Int: Task<Void, Never>] = [:]
+    @ObservationIgnored var typingExpiryTasks: [Int: Task<Void, Never>] = [:]
     @ObservationIgnored public weak var activeMessagesStore: MessagesStore?
     /// Kept after the chat closes so the profile can estimate the export size.
     @ObservationIgnored public weak var lastMessagesStore: MessagesStore?
-    @ObservationIgnored public nonisolated(unsafe) var pushTokenObserver: NSObjectProtocol?
+    @ObservationIgnored nonisolated(unsafe) var pushTokenObserver: NSObjectProtocol?
     @ObservationIgnored private var chatsDecodeGeneration = 0
+    @ObservationIgnored private var startTask: Task<Void, Never>?
+    @ObservationIgnored private var isSyncingChats = false
     public var nextPendingChatID = -1
     public var pendingChats: [Int: ChatResponse] = [:]
 
@@ -68,7 +70,7 @@ public final class BloomManager {
         backend.onUserUpdate = { [weak self] user in self?.currentUser = user }
 
         backend.onConnectionUpdate = { [weak self] connected in
-            guard let self else { return }
+            guard let self, isSyncingChats else { return }
             let wasConnected = isConnected
             isConnected = connected
             if !connected {
@@ -90,7 +92,14 @@ public final class BloomManager {
 
         observePushTokenChanges()
 
-        Task { await start() }
+        startTask = makeStartTask()
+    }
+
+    private func makeStartTask() -> Task<Void, Never> {
+        Task { [weak self] in
+            guard let self else { return }
+            await self.runStart()
+        }
     }
 
     deinit {
@@ -100,6 +109,23 @@ public final class BloomManager {
     }
 
     public func start() async {
+        if let startTask {
+            await startTask.value
+            return
+        }
+        let task = makeStartTask()
+        startTask = task
+        await task.value
+    }
+
+    func waitForStartup() async {
+        if let startTask {
+            await startTask.value
+        }
+    }
+
+    private func runStart() async {
+        defer { startTask = nil }
         startup = .starting
         startupError = nil
         do {
@@ -140,6 +166,7 @@ public final class BloomManager {
         hasLoadedChats = false
         hasChatListError = false
         clearTyping()
+        isSyncingChats = true
         backend.onChatsUpdate = { [weak self] data in
             self?.parseAndSetChats(data)
         }
@@ -148,6 +175,7 @@ public final class BloomManager {
     }
 
     public func stopSyncingChats() {
+        isSyncingChats = false
         backend.stopSync()
         backend.onChatsUpdate = nil
         isConnected = false

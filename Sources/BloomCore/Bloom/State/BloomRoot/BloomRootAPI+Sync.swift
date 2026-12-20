@@ -6,68 +6,95 @@ extension BloomRootAPI {
     func startUserUpdates() {
         guard userObserver == nil else { return }
 
+        userGeneration &+= 1
+        let generation = userGeneration
         let observer = BloomRootUserObserver { [weak self] user in
-            self?.onUserUpdate?(user)
+            guard let self, userGeneration == generation else { return }
+            onUserUpdate?(user)
         }
         userObserver = observer
         client.registerUserListener(observer)
     }
 
     func stopUserUpdates() {
+        userGeneration &+= 1
         client.unregisterUserListener()
         userObserver = nil
     }
 
     func startSync() {
-        refreshConnection()
         guard chatsObserver == nil else { return }
 
-        registerConnectionUpdates()
-
-        let observer = BloomRootChatsObserver { [weak self] in self?.deliverChats($0) }
-        chatsObserver = observer
-        client.registerChatsListener(observer)
-
-        let messages = BloomRootMessagesObserver { [weak self] in self?.onMessageUpdate?($0) }
-        messagesObserver = messages
-        client.registerMessagesListener(messages)
-
-        registerMessagesSeenUpdates()
-        registerMessagesDeletedUpdates()
-
-        let typing = BloomRootTypingObserver { [weak self] in self?.onTypingUpdate?($0) }
-        typingObserver = typing
-        client.registerTypingListener(typing)
-
+        syncGeneration &+= 1
+        let generation = syncGeneration
+        registerConnectionUpdates(generation: generation)
+        registerChatsUpdates(generation: generation)
+        registerMessagesUpdates(generation: generation)
+        registerMessagesSeenUpdates(generation: generation)
+        registerMessagesDeletedUpdates(generation: generation)
+        registerTypingUpdates(generation: generation)
         client.startChatsSync()
-        refreshConnection()
-        refreshChats()
+        refreshConnection(generation: generation)
+        refreshChats(generation: generation)
     }
 
-    private func registerConnectionUpdates() {
+    private func registerChatsUpdates(generation: Int) {
+        let chats = BloomRootChatsObserver { [weak self] in
+            self?.deliverChats($0, generation: generation)
+        }
+        chatsObserver = chats
+        client.registerChatsListener(chats)
+    }
+
+    private func registerMessagesUpdates(generation: Int) {
+        let messages = BloomRootMessagesObserver { [weak self] message in
+            guard let self, syncGeneration == generation else { return }
+            onMessageUpdate?(message)
+        }
+        messagesObserver = messages
+        client.registerMessagesListener(messages)
+    }
+
+    private func registerTypingUpdates(generation: Int) {
+        let typing = BloomRootTypingObserver { [weak self] event in
+            guard let self, syncGeneration == generation else { return }
+            onTypingUpdate?(event)
+        }
+        typingObserver = typing
+        client.registerTypingListener(typing)
+    }
+
+    private func registerConnectionUpdates(generation: Int) {
         let connection = BloomRootConnectionListener { [weak self] connected in
-            guard let self else { return }
+            guard let self, syncGeneration == generation else { return }
             cachedConnected = connected
             onConnectionUpdate?(connected)
             // Connected after a failed first fetch: ask again instead of leaving the list on its skeleton.
             if connected, !hasReceivedChats {
-                refreshChats()
+                refreshChats(generation: generation)
             }
         }
         connectionObserver = connection
         client.registerConnectionListener(connection)
     }
 
-    private func refreshConnection() {
-        Task { [weak self] in
+    private func refreshConnection(generation: Int) {
+        refreshConnectionTask?.cancel()
+        refreshConnectionTask = Task { [weak self] in
             guard let self else { return }
             let connected = (try? await client.run { $0.isWebSocketConnected() }) ?? false
+            guard !Task.isCancelled, syncGeneration == generation else { return }
             cachedConnected = connected
             onConnectionUpdate?(connected)
         }
     }
 
     func stopSync() {
+        syncGeneration &+= 1
+        refreshChatsTask?.cancel()
+        refreshChatsTask = nil
+        refreshConnectionTask?.cancel()
+        refreshConnectionTask = nil
         client.stopChatsSync()
         hasReceivedChats = false
         client.unregisterChatsListener()
@@ -86,37 +113,42 @@ extension BloomRootAPI {
         onConnectionUpdate?(false)
     }
 
-    private func registerMessagesSeenUpdates() {
+    private func registerMessagesSeenUpdates(generation: Int) {
         let seen = BloomRootMessagesSeenObserver { [weak self] event in
-            self?.onMessagesSeen?(event)
+            guard let self, syncGeneration == generation else { return }
+            onMessagesSeen?(event)
         }
         messagesSeenObserver = seen
         client.registerMessagesSeenListener(seen)
     }
 
-    private func registerMessagesDeletedUpdates() {
+    private func registerMessagesDeletedUpdates(generation: Int) {
         let deleted = BloomRootMessagesDeletedObserver { [weak self] event in
-            self?.onMessagesDeleted?(event)
+            guard let self, syncGeneration == generation else { return }
+            onMessagesDeleted?(event)
         }
         messagesDeletedObserver = deleted
         client.registerMessagesDeletedListener(deleted)
     }
 
-    private func deliverChats(_ data: Data) {
+    private func deliverChats(_ data: Data, generation: Int) {
+        guard syncGeneration == generation else { return }
         hasReceivedChats = true
         onChatsUpdate?(data)
     }
 
-    private func refreshChats() {
-        Task { [weak self] in
+    private func refreshChats(generation: Int) {
+        refreshChatsTask?.cancel()
+        refreshChatsTask = Task { [weak self] in
             guard let self else { return }
 
             do {
-                let data = try await self.client.getChatsData()
-                self.deliverChats(data)
+                let data = try await client.getChatsData()
+                guard !Task.isCancelled else { return }
+                deliverChats(data, generation: generation)
             } catch {
-                guard Self.isNotFound(error) else { return }
-                self.deliverChats(Data("[]".utf8))
+                guard !Task.isCancelled, Self.isNotFound(error) else { return }
+                deliverChats(Data("[]".utf8), generation: generation)
             }
         }
     }

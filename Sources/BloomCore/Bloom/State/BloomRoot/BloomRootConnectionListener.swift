@@ -2,21 +2,24 @@
 import Foundation
 
 final class BloomRootConnectionListener: NSObject, ClientConnectionListenerProtocol, @unchecked Sendable {
-    private let onChange: @MainActor (Bool) -> Void
+    private let onChange: @MainActor @Sendable (Bool) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onChange: @escaping @MainActor (Bool) -> Void) {
+    init(onChange: @escaping @MainActor @Sendable (Bool) -> Void) {
         self.onChange = onChange
     }
 
     func onConnected() {
-        Task { @MainActor in
-            onChange(true)
+        let change = onChange
+        queue.enqueue {
+            await MainActor.run { change(true) }
         }
     }
 
     func onDisconnected() {
-        Task { @MainActor in
-            onChange(false)
+        let change = onChange
+        queue.enqueue {
+            await MainActor.run { change(false) }
         }
     }
 }

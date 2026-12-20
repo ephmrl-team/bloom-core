@@ -3,9 +3,10 @@ import Foundation
 import OSLog
 
 final class BloomRootTypingObserver: NSObject, ClientTypingListenerProtocol, @unchecked Sendable {
-    private let onUpdate: @MainActor (TypingUpdateEvent) -> Void
+    private let onUpdate: @MainActor @Sendable (TypingUpdateEvent) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onUpdate: @escaping @MainActor (TypingUpdateEvent) -> Void) {
+    init(onUpdate: @escaping @MainActor @Sendable (TypingUpdateEvent) -> Void) {
         self.onUpdate = onUpdate
     }
 
@@ -13,7 +14,7 @@ final class BloomRootTypingObserver: NSObject, ClientTypingListenerProtocol, @un
         guard let typingJSON else { return }
 
         let update = onUpdate
-        Task {
+        queue.enqueue {
             do {
                 let event = try await BloomRootJSON.decode(TypingUpdateEvent.self, from: typingJSON)
                 await MainActor.run { update(event) }

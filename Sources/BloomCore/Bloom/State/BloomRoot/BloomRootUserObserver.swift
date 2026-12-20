@@ -3,9 +3,10 @@ import Foundation
 import OSLog
 
 final class BloomRootUserObserver: NSObject, ClientUserListenerProtocol, @unchecked Sendable {
-    private let onUpdate: @MainActor (User) -> Void
+    private let onUpdate: @MainActor @Sendable (User) -> Void
+    private let queue = BloomRootEventQueue()
 
-    init(onUpdate: @escaping @MainActor (User) -> Void) {
+    init(onUpdate: @escaping @MainActor @Sendable (User) -> Void) {
         self.onUpdate = onUpdate
     }
 
@@ -13,7 +14,7 @@ final class BloomRootUserObserver: NSObject, ClientUserListenerProtocol, @unchec
         guard let data = userJSON else { return }
 
         let update = onUpdate
-        Task {
+        queue.enqueue {
             do {
                 let user = try await BloomRootJSON.decode(User.self, from: data)
                 await MainActor.run { update(user) }

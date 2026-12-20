@@ -26,6 +26,7 @@ public extension BloomManager {
     }
 
     func registerUser() async -> (user: User?, mnemonic: String?) {
+        await waitForStartup()
         let result: (recoveryPhrase: String?, userJSON: Data)
         do {
             result = try await backend.register()
@@ -47,6 +48,7 @@ public extension BloomManager {
     }
 
     func loginUser(recoveryKey: String? = nil) async -> User? {
+        await waitForStartup()
         guard let key = recoveryKey ?? backend.savedRecoveryKey() else { return nil }
 
         do {

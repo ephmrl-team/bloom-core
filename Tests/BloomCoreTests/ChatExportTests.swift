@@ -59,4 +59,18 @@ struct ChatExportTests {
         #expect(FileManager.default.fileExists(atPath: second.path))
         ChatExport.removeFile(at: second)
     }
+
+    @Test("Refuses to delete files outside the export directory")
+    func refusesOutsideFile() throws {
+        let sibling = FileManager.default.temporaryDirectory
+            .appendingPathComponent("BloomExportsEvil-\(UUID().uuidString)", isDirectory: true)
+        let file = sibling.appendingPathComponent("victim.txt")
+        try FileManager.default.createDirectory(at: sibling, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: sibling) }
+        try Data("secret".utf8).write(to: file)
+
+        ChatExport.removeFile(at: file)
+
+        #expect(FileManager.default.fileExists(atPath: file.path))
+    }
 }

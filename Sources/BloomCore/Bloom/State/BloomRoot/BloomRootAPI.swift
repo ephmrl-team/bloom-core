@@ -17,6 +17,10 @@ final class BloomRootAPI: BloomAPI {
     private(set) var recoveryKeySaveFailed = false
     /// False until the first chat payload arrives, so a late connection can refill a skeleton screen.
     var hasReceivedChats = false
+    var syncGeneration = 0
+    var userGeneration = 0
+    var refreshChatsTask: Task<Void, Never>?
+    var refreshConnectionTask: Task<Void, Never>?
     var chatsObserver: BloomRootChatsObserver?
     var userObserver: BloomRootUserObserver?
     var connectionObserver: BloomRootConnectionListener?
