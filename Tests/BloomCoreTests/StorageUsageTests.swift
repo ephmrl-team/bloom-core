@@ -90,4 +90,23 @@ struct StorageUsageTests {
         #expect(after.documentsCount == 1)
         #expect(after.mediaCount == 1)
     }
+
+    @Test("Media splits photos and videos and clears them separately")
+    func mediaSplitsPhotosAndVideos() async throws {
+        let fixture = try StorageFixture()
+        defer { fixture.cleanup() }
+
+        let media = fixture.root.appendingPathComponent("Media", isDirectory: true)
+        try Data(repeating: 5, count: 128).write(to: media.appendingPathComponent("photo.jpg"))
+        try Data(repeating: 6, count: 256).write(to: media.appendingPathComponent("clip.mp4"))
+
+        let usage = await StorageUsageReader.read(locations: fixture.locations)
+        #expect(usage.photos > 0)
+        #expect(usage.videos > 0)
+
+        await StorageUsageReader.clear([.photos], locations: fixture.locations)
+        let after = await StorageUsageReader.read(locations: fixture.locations)
+        #expect(after.photos == 0)
+        #expect(after.videos > 0)
+    }
 }

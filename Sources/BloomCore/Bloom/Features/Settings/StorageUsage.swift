@@ -10,6 +10,8 @@ public nonisolated struct StorageUsage: Equatable, Sendable {
     public var documents: Int64
     public var media: Int64
     public var cache: Int64
+    public var photos: Int64
+    public var videos: Int64
     public var chatsCount: Int
     public var documentsCount: Int
     public var mediaCount: Int
@@ -22,6 +24,8 @@ public nonisolated struct StorageUsage: Equatable, Sendable {
         documents: Int64 = 0,
         media: Int64 = 0,
         cache: Int64 = 0,
+        photos: Int64 = 0,
+        videos: Int64 = 0,
         chatsCount: Int = 0,
         documentsCount: Int = 0,
         mediaCount: Int = 0,
@@ -33,6 +37,8 @@ public nonisolated struct StorageUsage: Equatable, Sendable {
         self.documents = documents
         self.media = media
         self.cache = cache
+        self.photos = photos
+        self.videos = videos
         self.chatsCount = chatsCount
         self.documentsCount = documentsCount
         self.mediaCount = mediaCount
@@ -144,6 +150,38 @@ public enum StorageUsageReader {
         }.value
     }
 
+    public nonisolated static func clear(_ buckets: Set<StorageBucket>) async {
+        await clear(buckets, locations: .standard())
+    }
+
+    public nonisolated static func clear(
+        _ buckets: Set<StorageBucket>,
+        locations: StorageLocations
+    ) async {
+        await Task.detached(priority: .utility) {
+            let manager = FileManager.default
+            if buckets.contains(.chats) {
+                removeContents(of: locations.chats, manager: manager)
+            }
+            if buckets.contains(.documents) {
+                removeContents(of: locations.documents, manager: manager)
+            }
+            if buckets.contains(.media) {
+                removeContents(of: locations.media, manager: manager)
+            } else {
+                if buckets.contains(.photos) {
+                    StorageMediaReader.remove(in: locations.media, matching: .photo, manager: manager)
+                }
+                if buckets.contains(.videos) {
+                    StorageMediaReader.remove(in: locations.media, matching: .video, manager: manager)
+                }
+            }
+            if buckets.contains(.cache) {
+                removeContents(of: locations.cache, manager: manager)
+            }
+        }.value
+    }
+
     public nonisolated static func clearTemporary() async {
         await clearCache()
     }
@@ -154,7 +192,7 @@ public enum StorageUsageReader {
     ) -> StorageUsage {
         let chats = measure(at: locations.chats, manager: manager)
         let documents = measure(at: locations.documents, manager: manager)
-        let media = measure(at: locations.media, manager: manager)
+        let media = StorageMediaReader.measure(at: locations.media, manager: manager)
         let cache = measure(at: locations.cache, manager: manager)
         let volume = try? locations.volume.resourceValues(
             forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey]
@@ -165,6 +203,8 @@ public enum StorageUsageReader {
             documents: documents.bytes,
             media: media.bytes,
             cache: cache.bytes,
+            photos: media.photos,
+            videos: media.videos,
             chatsCount: chats.count,
             documentsCount: documents.count,
             mediaCount: media.count,
