@@ -20,6 +20,12 @@ extension BloomRootClient {
         return try await BloomRootJSON.decode([DecryptedMessageWithReply].self, from: data)
     }
 
+    func syncMessageDeletions(chatID: Int) async throws {
+        try await run { client, token in
+            try client.syncMessageDeletions(token, chatID: chatID)
+        }
+    }
+
     func loadThreadMessages(
         chatID: Int,
         messageID: Int,

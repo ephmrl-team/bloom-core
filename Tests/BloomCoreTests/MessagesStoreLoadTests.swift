@@ -28,6 +28,21 @@ struct MessagesStoreLoadTests {
         #expect(api.messageRequests.map(\.sourceType) == ["storage", "auto"])
     }
 
+    @Test("Syncs message deletions as messages load")
+    func loadSyncsMessageDeletions() async {
+        let api = FakeAPI()
+        api.messagesPages = [
+            .success(Self.messages(1 ... 3)),
+            .success(Self.messages(1 ... 3)),
+        ]
+        api.syncResult = .success([])
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
+
+        await store.load()
+
+        #expect(api.deletionSyncChatIDs == [1])
+    }
+
     @Test("Loads older history after the latest page without duplicates")
     func loadAddsOlderWithoutDuplicates() async {
         let api = FakeAPI()

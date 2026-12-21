@@ -22,9 +22,11 @@ extension MessagesStore {
         if hasMore {
             await loadOlder(cacheOnly: true)
         }
+        async let deletions: Void = syncDeletions()
         await loadLatest(backend)
         await loadNewer(backend)
         await loadUnsent(backend)
+        await deletions
         isLoading = false
         restoreSeenState()
         markIncomingAsSeen()
@@ -181,19 +183,21 @@ extension MessagesStore {
         isSyncing = true
         defer { isSyncing = false }
 
+        async let deletions: Void = syncDeletions()
         do {
             let messages = try await backend.syncMessages(chatID: chatID, afterID: newestID)
-            guard !messages.isEmpty else { return }
+            if !messages.isEmpty {
+                let existing = Set(data.map(\.id))
+                mergeData(with: messages)
+                markIncomingAsSeen()
 
-            let existing = Set(data.map(\.id))
-            mergeData(with: messages)
-            markIncomingAsSeen()
-
-            if let lastNew = messages.filter({ !existing.contains($0.id) }).max(by: { $0.id < $1.id }) {
-                onMessageSent?(chatID, lastNew)
+                if let lastNew = messages.filter({ !existing.contains($0.id) }).max(by: { $0.id < $1.id }) {
+                    onMessageSent?(chatID, lastNew)
+                }
             }
         } catch {
             Logger.bloom.error("messages sync failed: \(error, privacy: .private)")
         }
+        await deletions
     }
 }

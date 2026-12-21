@@ -7,7 +7,7 @@ library product, `BloomCore`, for iOS 26+ and macOS 15+.
 
 - Xcode 26+ (Swift 6.2 toolchain, Swift 5 language mode).
 - The `BloomRoot` binary target is downloaded from the public `bloom-root` release asset
-  `v1.2.0-beta/BloomRoot.xcframework.zip` (iOS device, iOS Simulator, macOS arm64+x86_64), built from
+  `v1.2.1-beta/BloomRoot.xcframework.zip` (iOS device, iOS Simulator, macOS arm64+x86_64), built from
   `bloom-root` with `gomobile bind -target=ios,iossimulator,macos ./client`. Local `Binaries/` is ignored.
 - No Homebrew or iOS Simulator is used locally; macOS builds and tests run on `platform=macOS`, iOS builds use
   `-destination 'generic/platform=iOS'`.
@@ -27,7 +27,7 @@ build, strict-concurrency build, `BloomCoreTests` and the generic iOS build.
 
 - `Sources/BloomCore/` — API protocol, BloomRoot client, models, `BloomManager`, `MessagesStore`, mocks,
   message grouping, export, fingerprint trust, storage usage, mnemonic/keychain helpers.
-- `bloom-root` v1.1.0-beta features are exposed through `BloomAPI`, `BloomRootClient` and `BloomManager`:
+- `bloom-root` v1.2.1-beta features are exposed through `BloomAPI`, `BloomRootClient` and `BloomManager`:
   encrypted media upload/download/quota/files, attachment messages, voice metadata, drafts, persisted unsent
   messages, message/chat deletion with listener events, avatar upload, user lookup by username and profile
   avatars. `MessagesStore` handles attachments, deletion events, drafts and restoring unsent rows.

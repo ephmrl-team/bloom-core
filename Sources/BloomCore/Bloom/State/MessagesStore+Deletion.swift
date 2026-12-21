@@ -14,6 +14,16 @@ public extension MessagesStore {
         removeItems { removed.contains($0.id) }
     }
 
+    /// Applies server-side deletions incrementally without blocking local cache reads.
+    func syncDeletions() async {
+        guard let backend, chatID > 0 else { return }
+        do {
+            try await backend.syncMessageDeletions(chatID: chatID)
+        } catch {
+            Logger.bloom.error("message deletions sync failed: \(error, privacy: .private)")
+        }
+    }
+
     @discardableResult
     func deleteMessage(_ id: Int, forEveryone: Bool = false) async -> Bool {
         guard let backend else { return false }

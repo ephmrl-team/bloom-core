@@ -86,6 +86,7 @@ final class FakeAPI: BloomAPI {
 
     private(set) var threadRequests: [ThreadRequest] = []
     private(set) var seenMessages: [(chatID: Int, messageIDs: [Int])] = []
+    private(set) var deletionSyncChatIDs: [Int] = []
     private(set) var loginKeys: [String] = []
     private(set) var searchQueries: [String] = []
 
@@ -140,6 +141,10 @@ final class FakeAPI: BloomAPI {
     func syncMessages(chatID: Int, afterID: Int) async throws -> [DecryptedMessageWithReply] {
         guard let syncResult else { throw StubError() }
         return try syncResult.get()
+    }
+
+    func syncMessageDeletions(chatID: Int) async throws {
+        deletionSyncChatIDs.append(chatID)
     }
 
     func loadThreadMessages(_ page: ThreadPage) async throws -> [DecryptedMessageWithReply] {

@@ -32,6 +32,10 @@ extension BloomRootAPI {
         }
     }
 
+    func syncMessageDeletions(chatID: Int) async throws {
+        try await client.syncMessageDeletions(chatID: chatID)
+    }
+
     func sendMessageWithAttachments(_ request: AttachmentMessageRequest) async throws -> DecryptedMessageWithReply {
         try await client.sendMessageWithAttachments(request)
     }

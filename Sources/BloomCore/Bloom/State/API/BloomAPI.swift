@@ -24,6 +24,7 @@ public protocol BloomAPI: AnyObject {
     func login(recoveryKey: String) async throws -> Data
     func messages(chatID: Int, beforeID: Int, sourceType: String) async throws -> [DecryptedMessageWithReply]
     func syncMessages(chatID: Int, afterID: Int) async throws -> [DecryptedMessageWithReply]
+    func syncMessageDeletions(chatID: Int) async throws
     func loadThreadMessages(_ page: ThreadPage) async throws -> [DecryptedMessageWithReply]
     func markMessagesSeen(chatID: Int, messageIDs: [Int]) async throws
     func sendMessage(
@@ -88,6 +89,8 @@ public protocol BloomAPI: AnyObject {
 }
 
 public extension BloomAPI {
+    func syncMessageDeletions(chatID _: Int) async throws {}
+
     func uploadAvatar(data: Data, contentType: String, thumbhash _: String?) async throws -> User {
         try await uploadAvatar(data: data, contentType: contentType)
     }
