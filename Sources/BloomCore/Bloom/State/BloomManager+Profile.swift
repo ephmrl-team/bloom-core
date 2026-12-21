@@ -32,14 +32,32 @@ public extension BloomManager {
 
     /// Uploads a new avatar and mirrors the updated user into the open chat list.
     @discardableResult
-    func updateAvatar(data: Data, contentType: String) async -> User? {
+    func updateAvatar(data: Data, contentType: String, thumbhash: String? = nil) async -> User? {
         do {
-            let user = try await backend.uploadAvatar(data: data, contentType: contentType)
+            let user = try await backend.uploadAvatar(
+                data: data,
+                contentType: contentType,
+                thumbhash: thumbhash
+            )
             currentUser = user
             mirrorUser(user)
             return user
         } catch {
             Logger.bloom.error("avatar upload failed: \(error, privacy: .private)")
+            return nil
+        }
+    }
+
+    /// Deletes the avatar on the server and mirrors the updated user into the open chat list.
+    @discardableResult
+    func deleteAvatar() async -> User? {
+        do {
+            let user = try await backend.deleteAvatar()
+            currentUser = user
+            mirrorUser(user)
+            return user
+        } catch {
+            Logger.bloom.error("avatar delete failed: \(error, privacy: .private)")
             return nil
         }
     }

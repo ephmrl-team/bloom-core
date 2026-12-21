@@ -128,11 +128,25 @@
             return UnsentResendResult(sent: sent, failed: failed)
         }
 
-        func uploadAvatar(data: Data, contentType _: String) async throws -> User {
+        func uploadAvatar(data: Data, contentType: String) async throws -> User {
+            try await uploadAvatar(data: data, contentType: contentType, thumbhash: nil)
+        }
+
+        func uploadAvatar(data: Data, contentType _: String, thumbhash: String?) async throws -> User {
             try await Task.sleep(for: .milliseconds(150))
             try failIfNeeded()
             guard !data.isEmpty else { throw BloomAPIError.missingPayload }
             me.avatar = "mock://avatar/\(UUID().uuidString)"
+            me.avatarThumbhash = thumbhash
+            onUserUpdate?(me)
+            return me
+        }
+
+        func deleteAvatar() async throws -> User {
+            try await Task.sleep(for: .milliseconds(150))
+            try failIfNeeded()
+            me.avatar = nil
+            me.avatarThumbhash = nil
             onUserUpdate?(me)
             return me
         }

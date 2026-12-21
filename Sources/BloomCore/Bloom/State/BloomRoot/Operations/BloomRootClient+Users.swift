@@ -53,8 +53,27 @@ extension BloomRootClient {
     }
 
     func uploadAvatar(data: Data, contentType: String) async throws -> User {
+        try await uploadAvatar(data: data, contentType: contentType, thumbhash: nil)
+    }
+
+    func uploadAvatar(data: Data, contentType: String, thumbhash: String?) async throws -> User {
         let userJSON = try await run { client, token in
-            try client.uploadAvatar(token, data: data, contentType: contentType)
+            if let thumbhash, !thumbhash.isEmpty {
+                return try client.uploadAvatar(
+                    withThumbhash: token,
+                    data: data,
+                    contentType: contentType,
+                    thumbhash: thumbhash
+                )
+            }
+            return try client.uploadAvatar(token, data: data, contentType: contentType)
+        }
+        return try await BloomRootJSON.decode(User.self, from: userJSON)
+    }
+
+    func deleteAvatar() async throws -> User {
+        let userJSON = try await run { client, token in
+            try client.deleteAvatar(token)
         }
         return try await BloomRootJSON.decode(User.self, from: userJSON)
     }

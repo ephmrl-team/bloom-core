@@ -6,6 +6,7 @@ public nonisolated struct User: Codable, Identifiable, Hashable, Sendable {
     public var displayName: String?
     public var description: String?
     public var avatar: String?
+    public var avatarThumbhash: String?
     public var mlKem768PublicKey: String
     public var x448PublicKey: String
     public var ed448PublicKey: String
@@ -18,6 +19,7 @@ public nonisolated struct User: Codable, Identifiable, Hashable, Sendable {
         case displayName = "display_name"
         case description
         case avatar
+        case avatarThumbhash = "avatar_thumbhash"
         case mlKem768PublicKey = "ml_kem768_public_key"
         case x448PublicKey = "x448_public_key"
         case ed448PublicKey = "ed448_public_key"
@@ -35,6 +37,7 @@ public extension User {
             displayName: container.decodeIfPresent(String.self, forKey: .displayName),
             description: container.decodeIfPresent(String.self, forKey: .description),
             avatar: container.decodeIfPresent(String.self, forKey: .avatar),
+            avatarThumbhash: container.decodeIfPresent(String.self, forKey: .avatarThumbhash),
             mlKem768PublicKey: container.decode(String.self, forKey: .mlKem768PublicKey),
             x448PublicKey: container.decode(String.self, forKey: .x448PublicKey),
             ed448PublicKey: container.decode(String.self, forKey: .ed448PublicKey),

@@ -155,6 +155,14 @@ extension FakeAPI {
         return try userResult.get()
     }
 
+    func deleteAvatar() async throws -> User {
+        guard let userResult else { throw StubError() }
+        var user = try userResult.get()
+        user.avatar = nil
+        user.avatarThumbhash = nil
+        return user
+    }
+
     func userByUsername(_: String) async throws -> User {
         guard let userResult else { throw StubError() }
         return try userResult.get()

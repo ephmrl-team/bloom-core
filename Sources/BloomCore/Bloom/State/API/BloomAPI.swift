@@ -52,6 +52,8 @@ public protocol BloomAPI: AnyObject {
     func getMediaQuota() async throws -> MediaQuota
     func listMediaFiles(limit: Int, beforeID: Int64) async throws -> MediaFileList
     func uploadAvatar(data: Data, contentType: String) async throws -> User
+    func uploadAvatar(data: Data, contentType: String, thumbhash: String?) async throws -> User
+    func deleteAvatar() async throws -> User
     func userByUsername(_ username: String) async throws -> User
     func openChat(chatID: Int) async throws
     func closeChat(chatID: Int) async throws
@@ -86,6 +88,10 @@ public protocol BloomAPI: AnyObject {
 }
 
 public extension BloomAPI {
+    func uploadAvatar(data: Data, contentType: String, thumbhash _: String?) async throws -> User {
+        try await uploadAvatar(data: data, contentType: contentType)
+    }
+
     var recoveryKeySaveFailed: Bool {
         false
     }
