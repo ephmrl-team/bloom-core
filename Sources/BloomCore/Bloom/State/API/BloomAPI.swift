@@ -83,6 +83,7 @@ public protocol BloomAPI: AnyObject {
 
     func startSync()
     func stopSync()
+    func reconnectWebSocket() async
     func freeMemory()
     func startUserUpdates()
     func stopUserUpdates()
@@ -108,4 +109,6 @@ public extension BloomAPI {
     func bloomRootLogURL() -> URL? {
         nil
     }
+
+    func reconnectWebSocket() async {}
 }

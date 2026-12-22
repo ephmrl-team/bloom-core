@@ -159,6 +159,14 @@ final class BloomRootAPI: BloomAPI {
         }
     }
 
+    func reconnectWebSocket() async {
+        do {
+            try await client.reconnectWebSocket()
+        } catch {
+            Logger.bloom.error("websocket reconnect failed: \(error, privacy: .private)")
+        }
+    }
+
     static func isNotFound(_ error: Error) -> Bool {
         if (error as NSError).code == 404 {
             return true

@@ -188,6 +188,14 @@ public final class BloomManager {
         clearTyping()
     }
 
+    public func reconnectConnection() {
+        guard isSyncingChats else { return }
+        Task { [weak self] in
+            guard let self, isSyncingChats else { return }
+            await backend.reconnectWebSocket()
+        }
+    }
+
     private func parseAndSetChats(_ data: Data) {
         applyChats(data)
     }
