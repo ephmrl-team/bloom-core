@@ -24,7 +24,7 @@ public final class NetworkMonitor {
     #if os(iOS)
         @ObservationIgnored private let telephonyInfo = CTTelephonyNetworkInfo()
         @ObservationIgnored private var lastRadioTechnology: String?
-        @ObservationIgnored nonisolated(unsafe) private var radioObserver: NSObjectProtocol?
+        @ObservationIgnored private nonisolated(unsafe) var radioObserver: NSObjectProtocol?
     #endif
 
     public init() {
