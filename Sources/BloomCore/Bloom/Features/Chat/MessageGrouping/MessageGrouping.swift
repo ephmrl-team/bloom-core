@@ -123,7 +123,10 @@ public enum MessageGrouping {
     }
 
     private static func belongsTogether(_ previous: MessageItem, _ message: MessageItem) -> Bool {
-        previous.me == message.me && message.sentAt.timeIntervalSince(previous.sentAt) <= maxGap
+        previous.me == message.me
+            && !previous.isTyping
+            && !message.isTyping
+            && message.sentAt.timeIntervalSince(previous.sentAt) <= maxGap
     }
 
     private static func appendGroup(_ group: [MessageItem], to rows: inout [MessageRow]) {

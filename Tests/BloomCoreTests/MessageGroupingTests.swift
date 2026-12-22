@@ -25,6 +25,17 @@ struct MessageGroupingTests {
         )
     }
 
+    private static func typing(minutes: Double) -> MessageItem {
+        MessageItem(
+            id: MessagesStore.typingItemID,
+            content: "",
+            date: "",
+            sentAt: Date(timeIntervalSince1970: 1_700_000_000 + minutes * 60),
+            me: false,
+            isTyping: true
+        )
+    }
+
     @Test("Older messages joining a group keep the row ids of the newer ones")
     func keepsRowIDsWhenPrepending() {
         let first = Self.item(2, minutes: 0)
@@ -58,5 +69,32 @@ struct MessageGroupingTests {
         #expect(!firstEnd)
         #expect(!secondStart)
         #expect(secondEnd)
+    }
+
+    @Test("Typing placeholder is always its own group")
+    func typingPlaceholderStartsGroup() {
+        let peer = Self.item(1, minutes: 0)
+        let typing = Self.typing(minutes: 1)
+        let rows = MessageGrouping.rows(from: [peer, typing], calendar: Self.calendar)
+
+        guard case let .message(_, peerStart, peerEnd) = rows[1],
+              case let .message(_, typingStart, typingEnd) = rows[2]
+        else {
+            Issue.record("expected peer and typing rows after the day header")
+            return
+        }
+        #expect(peerStart)
+        #expect(peerEnd)
+        #expect(typingStart)
+        #expect(typingEnd)
+
+        var appended = MessageGrouping.rows(from: [peer], calendar: Self.calendar)
+        MessageGrouping.append(typing, to: &appended, calendar: Self.calendar)
+        guard case let .message(_, appendStart, appendEnd) = appended[2] else {
+            Issue.record("expected appended typing row")
+            return
+        }
+        #expect(appendStart)
+        #expect(appendEnd)
     }
 }
