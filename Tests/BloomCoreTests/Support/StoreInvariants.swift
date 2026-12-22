@@ -14,9 +14,11 @@ struct MetadataSnapshot {
     let replyPreview: String?
     let threadRootID: Int?
     let threadReplyCount: Int?
+    let preview: LinkPreview?
 
     init(_ item: MessageItem) {
         attachments = item.attachments
+        preview = item.preview
         replyToID = item.replyToID
         replyPreview = item.replyPreview
         threadRootID = item.threadRootID
@@ -93,6 +95,9 @@ private func assertMetadataPreserved(_ before: [UUID: MetadataSnapshot], in stor
         }
         if let value = old.threadReplyCount {
             #expect(item.threadReplyCount == value)
+        }
+        if let value = old.preview {
+            #expect(item.preview == value)
         }
     }
 }

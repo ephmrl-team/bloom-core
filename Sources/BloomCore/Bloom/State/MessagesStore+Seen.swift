@@ -86,7 +86,8 @@ public extension MessageItem {
             replyPreview: replyPreview,
             threadRootID: threadRootID,
             threadReplyCount: threadReplyCount,
-            attachments: attachments
+            attachments: attachments,
+            preview: preview
         )
     }
 }

@@ -32,7 +32,8 @@ extension MessagesStore {
             me: true,
             replyToID: message.replyTo,
             threadRootID: rootID,
-            attachments: message.attachments
+            attachments: message.attachments,
+            preview: message.preview
         )
         markUnsent(pendingID)
         appendItem(item)

@@ -34,6 +34,10 @@ public nonisolated struct DecryptedMessageWithReply: Codable, Identifiable, Hash
         message.attachments
     }
 
+    public var preview: LinkPreview? {
+        message.preview
+    }
+
     public var authorId: String {
         message.authorId
     }

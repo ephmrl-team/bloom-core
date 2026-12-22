@@ -11,6 +11,7 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
     public let clientMessageId: String?
     public let content: String
     public let attachments: [MediaAttachment]
+    public let preview: LinkPreview?
     public let date: String
     public let sentAt: Date
     public let me: Bool
@@ -52,7 +53,8 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
             replyPreview: replyPreview,
             threadRootID: root,
             threadReplyCount: threadReplyCount,
-            attachments: attachments
+            attachments: attachments,
+            preview: preview
         )
     }
 
@@ -70,12 +72,14 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
         replyPreview: String? = nil,
         threadRootID: Int? = nil,
         threadReplyCount: Int? = nil,
-        attachments: [MediaAttachment] = []
+        attachments: [MediaAttachment] = [],
+        preview: LinkPreview? = nil
     ) {
         self.id = id
         self.clientMessageId = clientMessageId
         self.content = content
         self.attachments = attachments
+        self.preview = preview
         self.date = date
         self.sentAt = sentAt
         self.me = me
@@ -132,7 +136,8 @@ extension MessageItem {
             // replyTo.id is not the root and would push the message out of the open thread.
             threadRootID: root == message.id ? nil : root,
             threadReplyCount: message.thread?.replyCount,
-            attachments: message.attachments
+            attachments: message.attachments,
+            preview: message.preview
         )
     }
 
@@ -182,7 +187,8 @@ extension MessageItem {
             threadReplyCount: incoming.threadReplyCount ?? source.threadReplyCount ?? threadReplyCount,
             attachments: incoming.attachments.isEmpty
                 ? (source.attachments.isEmpty ? attachments : source.attachments)
-                : incoming.attachments
+                : incoming.attachments,
+            preview: incoming.preview ?? source.preview ?? preview
         )
     }
 

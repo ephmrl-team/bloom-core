@@ -93,7 +93,7 @@ extension FakeAPI {
     func deleteDraft(chatID _: Int) async throws {}
 
     func getUnsentMessages(chatID _: Int) async throws -> [UnsentMessage] {
-        []
+        unsentMessages
     }
 
     func deleteUnsentMessage(id _: Int64) async throws {}

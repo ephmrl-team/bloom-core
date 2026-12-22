@@ -8,6 +8,7 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
     public var threadRootId: Int?
     public var content: String
     public var attachments: [MediaAttachment]
+    public var preview: LinkPreview?
     public var authorId: String
     public var timestamp: Int64
     public var createdAt: Date
@@ -27,6 +28,7 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         case threadRootId = "thread_root_id"
         case content
         case attachments
+        case preview
         case authorId = "author_id"
         case timestamp
         case createdAt = "created_at"
@@ -43,7 +45,8 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         timestamp: Int64,
         createdAt: Date,
         thread: MessageThreadInfo? = nil,
-        attachments: [MediaAttachment] = []
+        attachments: [MediaAttachment] = [],
+        preview: LinkPreview? = nil
     ) {
         self.id = id
         self.chatId = chatId
@@ -51,6 +54,7 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         self.threadRootId = threadRootId
         self.content = content
         self.attachments = attachments
+        self.preview = preview
         self.authorId = authorId
         self.timestamp = timestamp
         self.createdAt = createdAt
@@ -65,6 +69,8 @@ public nonisolated struct DecryptedMessage: Codable, Identifiable, Hashable, Sen
         threadRootId = try container.decodeIfPresent(Int.self, forKey: .threadRootId)
         content = try container.decodeIfPresent(String.self, forKey: .content) ?? ""
         attachments = try container.decodeIfPresent([MediaAttachment].self, forKey: .attachments) ?? []
+        // A malformed preview is decoration: it must not drop the message itself.
+        preview = try? container.decodeIfPresent(LinkPreview.self, forKey: .preview)
         authorId = try container.decodeIfPresent(String.self, forKey: .authorId) ?? ""
         timestamp = try container.decodeIfPresent(Int64.self, forKey: .timestamp) ?? 0
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? .distantPast

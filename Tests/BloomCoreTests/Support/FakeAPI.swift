@@ -42,6 +42,7 @@ final class FakeAPI: BloomAPI {
     var registerResult: (recoveryPhrase: String?, userJSON: Data)?
     var loginData: Data?
     var messagesResult: Result<[DecryptedMessageWithReply], Error>?
+    var unsentMessages: [UnsentMessage] = []
     var messagesPages: [Result<[DecryptedMessageWithReply], Error>] = []
     var syncResult: Result<[DecryptedMessageWithReply], Error>?
     var threadResult: Result<[DecryptedMessageWithReply], Error>?
