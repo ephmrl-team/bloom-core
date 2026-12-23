@@ -14,18 +14,24 @@ private struct StorageFixture {
     init() throws {
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("StorageUsageTests-\(UUID().uuidString)", isDirectory: true)
-        let chats = root.appendingPathComponent("Chats", isDirectory: true)
-        let documents = root.appendingPathComponent("Documents", isDirectory: true)
-        let media = root.appendingPathComponent("Media", isDirectory: true)
-        let cache = root.appendingPathComponent("Cache", isDirectory: true)
-        for directory in [chats, documents, media, cache] {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let folders = ["Chats", "Documents", "Media", "Cache", "Caches", "HTTPStorages", "SplashBoard"]
+        let files = ["chat.db", "doc.txt", "photo.bin", "temp.bin", "avatar.bin", "http.bin", "snapshot.bin"]
+        let sizes = [2048, 1024, 1024, 512, 768, 640, 896]
+        for index in folders.indices {
+            let folder = root.appendingPathComponent(folders[index], isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data(repeating: 1, count: sizes[index]).write(to: folder.appendingPathComponent(files[index]))
         }
-        try Data(repeating: 1, count: 2048).write(to: chats.appendingPathComponent("chat.db"))
-        try Data(repeating: 2, count: 1024).write(to: documents.appendingPathComponent("doc.txt"))
-        try Data(repeating: 3, count: 1024).write(to: media.appendingPathComponent("photo.bin"))
-        try Data(repeating: 4, count: 512).write(to: cache.appendingPathComponent("temp.bin"))
-        locations = StorageLocations(chats: chats, documents: documents, media: media, cache: cache, volume: root)
+        locations = StorageLocations(
+            chats: root.appendingPathComponent("Chats", isDirectory: true),
+            documents: root.appendingPathComponent("Documents", isDirectory: true),
+            media: root.appendingPathComponent("Media", isDirectory: true),
+            cache: root.appendingPathComponent("Cache", isDirectory: true),
+            caches: root.appendingPathComponent("Caches", isDirectory: true),
+            httpStorages: root.appendingPathComponent("HTTPStorages", isDirectory: true),
+            splashBoard: root.appendingPathComponent("SplashBoard", isDirectory: true),
+            volume: root
+        )
     }
 
     func cleanup() {
@@ -47,11 +53,17 @@ struct StorageUsageTests {
             mediaCount: 3,
             cacheCount: 4,
             deviceAvailable: 600,
-            deviceCapacity: 1000
+            deviceCapacity: 1000,
+            caches: 50,
+            httpStorages: 25,
+            splashBoard: 75,
+            cachesCount: 1,
+            httpStoragesCount: 1,
+            splashBoardCount: 2
         )
 
-        #expect(usage.total == 1000)
-        #expect(usage.fileCount == 10)
+        #expect(usage.total == 1150)
+        #expect(usage.fileCount == 14)
         #expect(usage.deviceUsageFraction == 1)
         #expect(StorageUsage(cache: 10, deviceCapacity: 0).deviceUsageFraction == 0)
         #expect(usage.temporary == 200)
@@ -69,11 +81,20 @@ struct StorageUsageTests {
         #expect(usage.documentsCount == 1)
         #expect(usage.mediaCount == 1)
         #expect(usage.cacheCount == 1)
+        #expect(usage.cachesCount == 1)
+        #expect(usage.httpStoragesCount == 1)
+        #expect(usage.splashBoardCount == 1)
         #expect(usage.chats > 0)
         #expect(usage.documents > 0)
         #expect(usage.media > 0)
         #expect(usage.cache > 0)
-        #expect(usage.total == usage.chats + usage.documents + usage.media + usage.cache)
+        #expect(usage.caches > 0)
+        #expect(usage.httpStorages > 0)
+        #expect(usage.splashBoard > 0)
+        #expect(
+            usage.total == usage.chats + usage.documents + usage.media + usage.cache
+                + usage.caches + usage.httpStorages + usage.splashBoard
+        )
     }
 
     @Test("Clearing removes only cache")
@@ -89,6 +110,25 @@ struct StorageUsageTests {
         #expect(after.chatsCount == 1)
         #expect(after.documentsCount == 1)
         #expect(after.mediaCount == 1)
+        #expect(after.cachesCount == 1)
+        #expect(after.httpStoragesCount == 1)
+        #expect(after.splashBoardCount == 1)
+    }
+
+    @Test("Clearing new library buckets removes only those buckets")
+    func clearingLibraryBuckets() async throws {
+        let fixture = try StorageFixture()
+        defer { fixture.cleanup() }
+
+        await StorageUsageReader.clear([.caches, .httpStorages, .splashBoard], locations: fixture.locations)
+
+        let after = await StorageUsageReader.read(locations: fixture.locations)
+        #expect(after.caches == 0)
+        #expect(after.httpStorages == 0)
+        #expect(after.splashBoard == 0)
+        #expect(after.chats > 0)
+        #expect(after.documents > 0)
+        #expect(after.cache > 0)
     }
 
     @Test("Media splits photos and videos and clears them separately")

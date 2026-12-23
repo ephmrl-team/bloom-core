@@ -11,4 +11,7 @@ public nonisolated enum StorageBucket: Hashable, Sendable {
     case cache
     case photos
     case videos
+    case caches
+    case httpStorages
+    case splashBoard
 }

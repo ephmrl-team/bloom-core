@@ -11,6 +11,9 @@ public nonisolated struct StorageLocations: Equatable, Sendable {
     public var documents: URL?
     public var media: URL?
     public var cache: URL?
+    public var caches: URL?
+    public var httpStorages: URL?
+    public var splashBoard: URL?
     public var volume: URL
 
     public init(
@@ -18,12 +21,18 @@ public nonisolated struct StorageLocations: Equatable, Sendable {
         documents: URL? = nil,
         media: URL? = nil,
         cache: URL? = nil,
+        caches: URL? = nil,
+        httpStorages: URL? = nil,
+        splashBoard: URL? = nil,
         volume: URL
     ) {
         self.chats = chats
         self.documents = documents
         self.media = media
         self.cache = cache
+        self.caches = caches
+        self.httpStorages = httpStorages
+        self.splashBoard = splashBoard
         self.volume = volume
     }
 
@@ -34,11 +43,15 @@ public nonisolated struct StorageLocations: Equatable, Sendable {
             in: .userDomainMask
         ).first
         let bloomSupport = applicationSupport?.appendingPathComponent("Bloom", isDirectory: true)
+        let library = manager.urls(for: .libraryDirectory, in: .userDomainMask).first
         return StorageLocations(
             chats: applicationSupport?.appendingPathComponent("BloomRoot", isDirectory: true),
             documents: manager.urls(for: .documentDirectory, in: .userDomainMask).first,
             media: bloomSupport?.appendingPathComponent("Media", isDirectory: true),
             cache: manager.temporaryDirectory,
+            caches: library?.appendingPathComponent("Caches", isDirectory: true),
+            httpStorages: library?.appendingPathComponent("HTTPStorages", isDirectory: true),
+            splashBoard: library?.appendingPathComponent("SplashBoard", isDirectory: true),
             volume: URL(fileURLWithPath: NSHomeDirectory())
         )
     }
