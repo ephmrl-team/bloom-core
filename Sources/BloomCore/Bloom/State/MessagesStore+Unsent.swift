@@ -35,7 +35,44 @@ extension MessagesStore {
             attachments: message.attachments,
             preview: message.preview
         )
-        markUnsent(pendingID)
+        markUnsent(pendingID, serverID: message.id)
         appendItem(item)
+    }
+}
+
+@MainActor
+public extension MessagesStore {
+    /// Resends a failed row, using the server's unsent id when the row was restored from disk.
+    @discardableResult
+    func resendUnsent(_ item: MessageItem) async -> Bool {
+        guard isUnsent(item), let backend else { return false }
+        if let serverID = unsentServerID(for: item.id) {
+            do {
+                let message = try await backend.resendUnsentMessage(id: serverID)
+                resolvePending(item, message: message)
+                onMessageSent?(chatID, message)
+                return true
+            } catch {
+                Logger.bloom.error("unsent resend failed: \(error, privacy: .private)")
+                return false
+            }
+        }
+        return await deliver(item, backend: backend)
+    }
+
+    @discardableResult
+    func deleteUnsent(_ item: MessageItem) async -> Bool {
+        guard isUnsent(item) else { return false }
+        if let serverID = unsentServerID(for: item.id), let backend {
+            do {
+                try await backend.deleteUnsentMessage(id: serverID)
+            } catch {
+                Logger.bloom.error("unsent delete failed: \(error, privacy: .private)")
+                return false
+            }
+        }
+        removeItems { $0.id == item.id }
+        clearUnsent(item.id)
+        return true
     }
 }

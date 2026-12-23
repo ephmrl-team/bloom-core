@@ -6,7 +6,9 @@ public extension MessagesStore {
     func loadDraft() async -> String {
         guard chatID > 0, let backend else { return "" }
         do {
-            return try await backend.getDraft(chatID: chatID).content
+            let content = try await backend.getDraft(chatID: chatID).content
+            onDraftChanged?(chatID, content.isEmpty ? nil : content)
+            return content
         } catch {
             Logger.bloom.error("draft load failed: \(error, privacy: .private)")
             return ""
@@ -18,6 +20,7 @@ public extension MessagesStore {
         guard chatID > 0, let backend else { return false }
         do {
             _ = try await backend.saveDraft(chatID: chatID, content: content)
+            onDraftChanged?(chatID, content.isEmpty ? nil : content)
             return true
         } catch {
             Logger.bloom.error("draft save failed: \(error, privacy: .private)")
@@ -30,6 +33,7 @@ public extension MessagesStore {
         guard chatID > 0, let backend else { return false }
         do {
             try await backend.deleteDraft(chatID: chatID)
+            onDraftChanged?(chatID, nil)
             return true
         } catch {
             Logger.bloom.error("draft delete failed: \(error, privacy: .private)")

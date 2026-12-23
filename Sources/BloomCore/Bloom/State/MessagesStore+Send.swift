@@ -116,7 +116,7 @@ public extension MessagesStore {
 
     /// Resends rows a failed send left on screen, reusing each row's client id.
     func retryUnsentMessages() async {
-        guard !isRetryingUnsent, let backend, !unsentMessageIDs.isEmpty else { return }
+        guard !isRetryingUnsent, !unsentMessageIDs.isEmpty else { return }
         setRetryingUnsent(true)
         defer { setRetryingUnsent(false) }
         // Retry in display order so server ids assigned in order keep the confirmed list sorted.
@@ -128,7 +128,7 @@ public extension MessagesStore {
                 clearUnsent(id)
                 continue
             }
-            _ = await deliver(item, backend: backend)
+            _ = await resendUnsent(item)
         }
     }
 
@@ -171,7 +171,7 @@ public extension MessagesStore {
         try await task.value
     }
 
-    private func resolvePending(_ item: MessageItem, message: DecryptedMessageWithReply) {
+    func resolvePending(_ item: MessageItem, message: DecryptedMessageWithReply) {
         let pendingIndex = dataIndexByID[item.id]
             ?? item.clientMessageId.flatMap { clientIndexByID[$0] }
             .flatMap { data.indices.contains($0) && data[$0].id < 0 ? $0 : nil }

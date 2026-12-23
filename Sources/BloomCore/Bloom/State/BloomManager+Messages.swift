@@ -9,7 +9,7 @@ import Foundation
 public extension BloomManager {
     func makeMessagesStore(chatID: Int) -> MessagesStore {
         let chat = conversations.first { $0.id == chatID } ?? pendingChats[chatID]
-        return MessagesStore(
+        let store = MessagesStore(
             chatID: chatID,
             chat: chat,
             pendingRecipient: chatID < 0 ? chat?.recipient : nil,
@@ -30,6 +30,14 @@ public extension BloomManager {
                 promote(index, message: message)
             }
         )
+        configureDraftCallback(store)
+        return store
+    }
+
+    private func configureDraftCallback(_ store: MessagesStore) {
+        store.onDraftChanged = { [weak self] chatID, content in
+            self?.updateDraftCache(chatID: chatID, content: content ?? "")
+        }
     }
 
     func activateMessagesStore(_ store: MessagesStore) {

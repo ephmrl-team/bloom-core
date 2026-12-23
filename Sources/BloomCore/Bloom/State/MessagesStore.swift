@@ -53,6 +53,8 @@ public final class MessagesStore {
     public var replyTarget: MessageItem?
     /// Pending rows whose send has not confirmed; retried when the connection returns.
     public private(set) var unsentMessageIDs: Set<Int> = []
+    @ObservationIgnored var unsentServerIDs: [Int: Int64] = [:]
+    @ObservationIgnored public var onDraftChanged: ((Int, String?) -> Void)?
     /// The root of the thread currently open over the feed; nil while the feed is showing.
     public var threadRootID: Int?
     public static let typingItemID = Int.min
@@ -118,7 +120,7 @@ public final class MessagesStore {
         // already playing the send reveal, and the appearing flag must survive the echo.
         let pending = data[index]
         replaceItem(at: index, with: pending.merging(message, currentUserID: currentUserID))
-        unsentMessageIDs.remove(pending.id)
+        clearUnsent(pending.id)
         noteSeen(message)
         markIncomingAsSeen()
         ensureConfirmedOrder()
@@ -163,16 +165,31 @@ public final class MessagesStore {
         appearingMessageIDs.remove(id)
     }
 
-    func markUnsent(_ id: Int) {
+    func markUnsent(_ id: Int, serverID: Int64? = nil) {
         unsentMessageIDs.insert(id)
+        if let serverID {
+            unsentServerIDs[id] = serverID
+        }
     }
 
     func clearUnsent(_ id: Int) {
         unsentMessageIDs.remove(id)
+        unsentServerIDs[id] = nil
     }
 
     func clearUnsent(_ ids: Set<Int>) {
         unsentMessageIDs.subtract(ids)
+        for id in ids {
+            unsentServerIDs[id] = nil
+        }
+    }
+
+    public func isUnsent(_ item: MessageItem) -> Bool {
+        unsentMessageIDs.contains(item.id)
+    }
+
+    public func unsentServerID(for id: Int) -> Int64? {
+        unsentServerIDs[id]
     }
 
     func setRetryingUnsent(_ value: Bool) {

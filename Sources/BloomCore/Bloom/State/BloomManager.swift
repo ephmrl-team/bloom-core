@@ -30,6 +30,9 @@ public final class BloomManager {
     public var isPinLimitReached = false
     public private(set) var isConnected = false
     public var typingChatIDs: Set<Int> = []
+    /// Last known draft text per chat, kept in sync with the composer.
+    public internal(set) var drafts: [Int: String] = [:]
+    @ObservationIgnored var draftsLoaded: Set<Int> = []
 
     @ObservationIgnored public let backend: any BloomAPI
     @ObservationIgnored private let trustStore: FingerprintTrustStore
