@@ -62,4 +62,25 @@ struct MessagesStoreLoadTests {
         #expect(loaded)
         #expect(store.data.map(\.id) == Array(1 ... 40))
     }
+
+    @Test("Prepares an older page before publishing it")
+    func preparesOlderPageBeforePublish() async {
+        let api = FakeAPI()
+        api.messagesPages = [.success(Self.messages(1 ... 20))]
+        let store = MessagesStore(chatID: 1, backend: api, currentUserID: "user_me", retryDelayMilliseconds: 0)
+        store.replaceAll(Self.messages(21 ... 40).map { MessageItem($0, currentUserID: "user_me") })
+        store.hasMore = true
+        var preparedIDs: [Int] = []
+        var idsWhenPrepared: [Int] = []
+        store.prepareOlderPage = { items in
+            preparedIDs = items.map(\.id)
+            idsWhenPrepared = store.data.map(\.id)
+        }
+
+        await store.loadOlder()
+
+        #expect(preparedIDs == Array(1 ... 20))
+        #expect(idsWhenPrepared == Array(21 ... 40))
+        #expect(store.data.map(\.id) == Array(1 ... 40))
+    }
 }

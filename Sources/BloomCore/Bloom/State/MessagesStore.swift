@@ -33,6 +33,8 @@ public final class MessagesStore {
     public var loadFailed = false
     public var hasMore = false
     public var lastSeenId = 0
+    /// Lets the UI warm layout caches for an older page before it is published.
+    @ObservationIgnored public var prepareOlderPage: (@MainActor ([MessageItem]) async -> Void)?
 
     public var chatID: Int
     public var chat: ChatResponse?

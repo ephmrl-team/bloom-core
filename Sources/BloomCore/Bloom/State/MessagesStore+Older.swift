@@ -21,7 +21,7 @@ extension MessagesStore {
         Logger.bloom.info("load older: chat \(self.chatID, privacy: .public) before \(oldestID, privacy: .public)")
 
         if let cached = await olderPage(backend, beforeID: oldestID, sourceType: "storage"),
-           applyOlder(cached, fromNetwork: false)
+           await applyOlder(cached, fromNetwork: false)
         {
             return
         }
@@ -31,7 +31,7 @@ extension MessagesStore {
         else {
             return
         }
-        applyOlder(page, fromNetwork: true)
+        await applyOlder(page, fromNetwork: true)
     }
 
     private func olderPage(
@@ -53,7 +53,7 @@ extension MessagesStore {
     private func applyOlder(
         _ messages: [DecryptedMessageWithReply],
         fromNetwork: Bool
-    ) -> Bool {
+    ) async -> Bool {
         let older = messages
             .filter { dataIndexByID[$0.id] == nil }
             .sorted { $0.id < $1.id }
@@ -65,7 +65,9 @@ extension MessagesStore {
         // The server can return more than a page; insert the newest 20 and leave the rest in
         // the local store, so a page never dumps dozens of rows into the list at once.
         let page = older.suffix(20)
-        prependItems(page.map { MessageItem($0, currentUserID: currentUserID) })
+        let items = page.map { MessageItem($0, currentUserID: currentUserID) }
+        await prepareOlderPage?(items)
+        prependItems(items)
         markIncomingAsSeen()
         return true
     }
