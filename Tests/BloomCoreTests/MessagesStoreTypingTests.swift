@@ -67,6 +67,28 @@ struct MessagesStoreTypingTests {
         #expect(store.rowsTypingMorph)
     }
 
+    @Test("A morphed message joins the previous incoming group")
+    func morphJoinsPreviousGroup() {
+        let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me", retryDelayMilliseconds: 0)
+        store.receive(message(id: 1, authorId: "user_1"))
+        store.setPeerTyping(true)
+
+        store.receive(message(id: 2, authorId: "user_1"))
+
+        guard case let .message(_, firstStart, firstEnd) = store.rows[store.rows.count - 2],
+              case let .message(_, secondStart, secondEnd) = store.rows[store.rows.count - 1]
+        else {
+            Issue.record("expected two incoming messages at the tail")
+            return
+        }
+        #expect(firstStart)
+        #expect(!firstEnd)
+        #expect(!secondStart)
+        #expect(secondEnd)
+        #expect(store.rowsTypingMorph)
+        #expect(store.rowUpdates?.count == 2)
+    }
+
     @Test("A stopped typing bubble still morphs into a message")
     func stoppedTypingMorphs() {
         let store = MessagesStore(chatID: 1, backend: FakeAPI(), currentUserID: "user_me", retryDelayMilliseconds: 0)

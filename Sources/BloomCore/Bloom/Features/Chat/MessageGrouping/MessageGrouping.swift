@@ -122,6 +122,25 @@ public enum MessageGrouping {
         }
     }
 
+    /// Recomputes the group edges of the last row after a typing placeholder turned into a message.
+    /// Returns the previous row's index when its trailing edge changed.
+    static func regroupTail(_ rows: inout [MessageRow], calendar: Calendar = .current) -> Int? {
+        guard let lastIndex = rows.indices.last,
+              case let .message(message, _, _) = rows[lastIndex]
+        else { return nil }
+        guard lastIndex > 0,
+              case let .message(previous, previousStart, _) = rows[lastIndex - 1],
+              calendar.startOfDay(for: previous.sentAt) == calendar.startOfDay(for: message.sentAt),
+              belongsTogether(previous, message)
+        else {
+            rows[lastIndex] = .message(item: message, isGroupStart: true, isGroupEnd: true)
+            return nil
+        }
+        rows[lastIndex - 1] = .message(item: previous, isGroupStart: previousStart, isGroupEnd: false)
+        rows[lastIndex] = .message(item: message, isGroupStart: false, isGroupEnd: true)
+        return lastIndex - 1
+    }
+
     private static func belongsTogether(_ previous: MessageItem, _ message: MessageItem) -> Bool {
         previous.me == message.me
             && !previous.isTyping

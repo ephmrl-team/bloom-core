@@ -71,6 +71,42 @@ struct MessageGroupingTests {
         #expect(secondEnd)
     }
 
+    @Test("Regrouping the tail joins a close previous message")
+    func regroupTailJoinsCloseMessage() {
+        var rows = MessageGrouping.rows(
+            from: [Self.item(1, minutes: 0), Self.typing(minutes: 1)],
+            calendar: Self.calendar
+        )
+        rows[2] = .message(item: Self.item(2, minutes: 1), isGroupStart: true, isGroupEnd: true)
+        #expect(MessageGrouping.regroupTail(&rows, calendar: Self.calendar) == 1)
+        guard case let .message(_, peerStart, peerEnd) = rows[1],
+              case let .message(_, messageStart, messageEnd) = rows[2]
+        else {
+            Issue.record("expected two message rows after the day header")
+            return
+        }
+        #expect(peerStart)
+        #expect(!peerEnd)
+        #expect(!messageStart)
+        #expect(messageEnd)
+    }
+
+    @Test("Regrouping the tail splits a distant previous message")
+    func regroupTailSplitsDistantMessage() {
+        var rows = MessageGrouping.rows(
+            from: [Self.item(1, minutes: 0), Self.typing(minutes: 10)],
+            calendar: Self.calendar
+        )
+        rows[2] = .message(item: Self.item(2, minutes: 10), isGroupStart: true, isGroupEnd: true)
+        #expect(MessageGrouping.regroupTail(&rows, calendar: Self.calendar) == nil)
+        guard case let .message(_, messageStart, messageEnd) = rows[2] else {
+            Issue.record("expected the morphed message at the tail")
+            return
+        }
+        #expect(messageStart)
+        #expect(messageEnd)
+    }
+
     @Test("Typing placeholder is always its own group")
     func typingPlaceholderStartsGroup() {
         let peer = Self.item(1, minutes: 0)

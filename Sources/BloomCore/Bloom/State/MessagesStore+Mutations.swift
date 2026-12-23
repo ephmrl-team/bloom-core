@@ -102,7 +102,24 @@ public extension MessagesStore {
             return
         }
         rows[rowIndex] = .message(item: item, isGroupStart: isGroupStart, isGroupEnd: isGroupEnd)
-        publish(updates: [rowUpdate(at: rowIndex)], typingMorph: old.isTyping && !item.isTyping)
+        publishReplacedRow(at: rowIndex, morphing: old.isTyping && !item.isTyping)
+    }
+
+    private func publishReplacedRow(at rowIndex: Int, morphing: Bool) {
+        guard morphing else {
+            publish(updates: [rowUpdate(at: rowIndex)], typingMorph: false)
+            return
+        }
+        guard rowIndex == rows.count - 1 else {
+            rebuildRows()
+            return
+        }
+        var updates: [MessageRow.Update] = []
+        if let previous = MessageGrouping.regroupTail(&rows) {
+            updates.append(rowUpdate(at: previous))
+        }
+        updates.append(rowUpdate(at: rowIndex))
+        publish(updates: updates, typingMorph: true)
     }
 
     func rebuildRows() {
