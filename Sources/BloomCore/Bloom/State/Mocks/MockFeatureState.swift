@@ -11,5 +11,6 @@
         var unsent: [Int: [UnsentMessage]] = [:]
         var mediaFiles: [Int64: MediaFile] = [:]
         var nextMediaID: Int64 = 1
+        var linkPreviews: [Int: LinkPreviewState] = [:]
     }
 #endif

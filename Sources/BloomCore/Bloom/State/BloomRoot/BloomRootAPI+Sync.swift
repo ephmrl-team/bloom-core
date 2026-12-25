@@ -33,6 +33,7 @@ extension BloomRootAPI {
         registerMessagesSeenUpdates(generation: generation)
         registerMessagesDeletedUpdates(generation: generation)
         registerTypingUpdates(generation: generation)
+        registerLinkPreviewUpdates(generation: generation)
         client.startChatsSync()
         refreshConnection(generation: generation)
         refreshChats(generation: generation)
@@ -62,6 +63,15 @@ extension BloomRootAPI {
         }
         typingObserver = typing
         client.registerTypingListener(typing)
+    }
+
+    private func registerLinkPreviewUpdates(generation: Int) {
+        let previews = BloomRootLinkPreviewObserver(queue: eventQueue) { [weak self] state in
+            guard let self, syncGeneration == generation else { return }
+            onLinkPreviewUpdate?(state)
+        }
+        linkPreviewObserver = previews
+        client.registerLinkPreviewListener(previews)
     }
 
     private func registerConnectionUpdates(generation: Int) {
@@ -107,6 +117,8 @@ extension BloomRootAPI {
         messagesDeletedObserver = nil
         client.unregisterTypingListener()
         typingObserver = nil
+        client.unregisterLinkPreviewListener()
+        linkPreviewObserver = nil
         client.unregisterConnectionListener()
         connectionObserver = nil
         cachedConnected = false

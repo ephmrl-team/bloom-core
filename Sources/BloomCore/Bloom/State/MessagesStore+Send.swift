@@ -24,8 +24,10 @@ public extension MessagesStore {
         markAppearing(item.renderID)
         appendItem(item)
 
+        pendingSendCount += 1
         return Task {
-            await deliver(item, backend: backend)
+            defer { pendingSendCount -= 1 }
+            return await deliver(item, backend: backend)
         }
     }
 
@@ -82,6 +84,9 @@ public extension MessagesStore {
         let parentID = item.replyToID ?? -1
         for attempt in 0 ..< Self.sendAttempts {
             guard dataIndexByID[item.id] != nil else { return true }
+            if item.attachments.isEmpty {
+                await updateLinkPreviewForSend(item.content, backend: backend)
+            }
             do {
                 let message = try await sendMessage(
                     item,

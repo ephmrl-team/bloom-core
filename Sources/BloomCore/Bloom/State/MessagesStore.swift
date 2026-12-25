@@ -49,6 +49,8 @@ public final class MessagesStore {
     @ObservationIgnored var sentSeenIDs: Set<Int> = []
     @ObservationIgnored var seenFlushTask: Task<Void, Never>?
     @ObservationIgnored var createChatTask: Task<Void, any Error>?
+    @ObservationIgnored var pendingSendCount = 0
+    @ObservationIgnored var linkPreviewTask: Task<Void, Never>?
     public private(set) var peerIsTyping = false
     @ObservationIgnored var typingRenderID: UUID?
     @ObservationIgnored var typingRemovalTask: Task<Void, Never>?

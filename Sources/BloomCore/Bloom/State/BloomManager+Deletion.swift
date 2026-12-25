@@ -9,6 +9,7 @@ public extension BloomManager {
             _ = try await backend.deleteChat(chatID: chatID, forEveryone: forEveryone)
             conversations.removeAll { $0.id == chatID }
             pendingChats.removeValue(forKey: chatID)
+            linkPreviewStates[chatID] = nil
             if activeMessagesStore?.chatID == chatID {
                 activeMessagesStore = nil
             }

@@ -11,6 +11,7 @@ final class BloomRootAPI: BloomAPI {
     var onMessagesSeen: (@MainActor (MessageSeenEvent) -> Void)?
     var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
+    var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)?
 
     let client: BloomRootClient
     let eventQueue = BloomRootEventQueue()
@@ -29,6 +30,7 @@ final class BloomRootAPI: BloomAPI {
     var messagesSeenObserver: BloomRootMessagesSeenObserver?
     var messagesDeletedObserver: BloomRootMessagesDeletedObserver?
     var typingObserver: BloomRootTypingObserver?
+    var linkPreviewObserver: BloomRootLinkPreviewObserver?
 
     var isConnected: Bool {
         cachedConnected

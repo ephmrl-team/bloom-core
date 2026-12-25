@@ -30,6 +30,8 @@ public final class BloomManager {
     public var isPinLimitReached = false
     public private(set) var isConnected = false
     public var typingChatIDs: Set<Int> = []
+    /// Async link preview state per chat, fed by bloom-root's listener.
+    public internal(set) var linkPreviewStates: [Int: LinkPreviewState] = [:]
     /// Last known draft text per chat, kept in sync with the composer.
     public internal(set) var drafts: [Int: String] = [:]
     @ObservationIgnored var draftsLoaded: Set<Int> = []
@@ -98,6 +100,7 @@ public final class BloomManager {
         backend.onMessagesSeen = { [weak self] event in self?.handleMessagesSeen(event) }
         backend.onMessagesDeleted = { [weak self] event in self?.handleMessagesDeleted(event) }
         backend.onTypingUpdate = { [weak self] event in self?.handleTypingUpdate(event) }
+        backend.onLinkPreviewUpdate = { [weak self] state in self?.handleLinkPreviewUpdate(state) }
 
         observePushTokenChanges()
 
@@ -189,6 +192,7 @@ public final class BloomManager {
         backend.onChatsUpdate = nil
         isConnected = false
         clearTyping()
+        linkPreviewStates = [:]
     }
 
     public func reconnectConnection() {

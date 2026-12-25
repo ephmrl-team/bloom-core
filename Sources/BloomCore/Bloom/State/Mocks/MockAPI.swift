@@ -15,6 +15,7 @@
         public var onMessagesSeen: (@MainActor (MessageSeenEvent) -> Void)?
         public var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
         public var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
+        public var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)?
 
         public var isConnected: Bool {
             scenario != .error

@@ -31,6 +31,7 @@ final class FakeAPI: BloomAPI {
     var onMessagesSeen: (@MainActor (MessageSeenEvent) -> Void)?
     var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
+    var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)?
     var isConnected = true
 
     var initializeError: Error?
@@ -53,6 +54,10 @@ final class FakeAPI: BloomAPI {
     var createChatResult: Result<ChatResponse, Error>?
     var deleteAccountError: Error?
     var savedKey: String?
+    var linkPreviewResult: Result<LinkPreviewState, Error>?
+    var linkPreviewUpdates: [(chatID: Int, text: String)] = []
+    var linkPreviewGets: [Int] = []
+    var linkPreviewCancels: [Int] = []
 
     private(set) var initializeCount = 0
     private var initializeWaiters: [CheckedContinuation<Void, Never>] = []

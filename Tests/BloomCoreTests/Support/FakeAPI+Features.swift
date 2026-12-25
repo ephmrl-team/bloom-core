@@ -82,6 +82,24 @@ extension FakeAPI {
         ChatDeletedEvent(chatId: chatID, forEveryone: forEveryone)
     }
 
+    func updateLinkPreview(chatID: Int, text: String) async throws -> LinkPreviewState {
+        linkPreviewUpdates.append((chatID, text))
+        if let linkPreviewResult {
+            return try linkPreviewResult.get()
+        }
+        return LinkPreviewState(chatId: chatID, status: .idle)
+    }
+
+    func getLinkPreview(chatID: Int) async throws -> LinkPreviewState {
+        linkPreviewGets.append(chatID)
+        return LinkPreviewState(chatId: chatID, status: .idle)
+    }
+
+    func cancelLinkPreview(chatID: Int) async throws -> LinkPreviewState {
+        linkPreviewCancels.append(chatID)
+        return LinkPreviewState(chatId: chatID, status: .idle)
+    }
+
     func getDraft(chatID: Int) async throws -> Draft {
         Draft(chatId: chatID)
     }

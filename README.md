@@ -28,10 +28,11 @@ build, strict-concurrency build, `BloomCoreTests` and the generic iOS build.
 - `Sources/BloomCore/` — API protocol, BloomRoot client, models, `BloomManager`, `MessagesStore`, mocks,
   message grouping, export, fingerprint trust, storage usage, mnemonic/keychain helpers.
 - `bloom-root` v1.2.2-beta features are exposed through `BloomAPI`, `BloomRootClient` and `BloomManager`:
-  encrypted media upload/download/quota/files, attachment messages, link previews, voice metadata, drafts,
-  persisted unsent messages, message/chat deletion with listener events, avatar upload, user lookup by username
-  and profile avatars. `MessagesStore` handles attachments, link previews, deletion events, drafts and restoring
-  unsent rows.
+  encrypted media upload/download/quota/files, attachment messages, asynchronous link previews, voice metadata,
+  drafts, persisted unsent messages, message/chat deletion with listener events, avatar upload, user lookup by
+  username and profile avatars. `MessagesStore` tracks the composer preview and starts it before a text send so
+  bloom-root can snapshot whatever is ready without delaying the send; it also handles attachments, deletion
+  events, drafts and restoring unsent rows.
 - `Tests/BloomCoreTests/` — Swift Testing suites and shared `FakeAPI`/fixtures.
 - `docs/` — reference, security and agent rules.
 

@@ -47,6 +47,9 @@ public extension MessagesStore {
     func resendUnsent(_ item: MessageItem) async -> Bool {
         guard isUnsent(item), let backend else { return false }
         if let serverID = unsentServerID(for: item.id) {
+            if item.attachments.isEmpty {
+                await updateLinkPreviewForSend(item.content, backend: backend)
+            }
             do {
                 let message = try await backend.resendUnsentMessage(id: serverID)
                 resolvePending(item, message: message)
