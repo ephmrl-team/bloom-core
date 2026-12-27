@@ -32,7 +32,6 @@ struct ServerStatusTests {
         let monitor = ServerStatusMonitor(
             probe: probe,
             address: "api.thebloom.pw",
-            apiVersion: "1.1.0-beta",
             historyLimit: 3
         )
 
@@ -53,14 +52,12 @@ struct ServerStatusTests {
         #expect(monitor.samples == [55, nil, 70])
         #expect(monitor.latestLatency == 70)
         #expect(monitor.address == "api.thebloom.pw")
-        #expect(monitor.apiVersion == "1.1.0-beta")
     }
 
     @Test("A failed probe reports unreachable")
     func failedProbe() async {
         let monitor = ServerStatusMonitor(
-            probe: ScriptedProbe([nil]),
-            apiVersion: "1.1.0-beta"
+            probe: ScriptedProbe([nil])
         )
 
         await monitor.refresh()

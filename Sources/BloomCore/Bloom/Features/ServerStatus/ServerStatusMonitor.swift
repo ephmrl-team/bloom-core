@@ -10,7 +10,6 @@ import Observation
 @MainActor
 public final class ServerStatusMonitor {
     public let address: String
-    public let apiVersion: String
     public let historyLimit: Int
     public private(set) var samples: [Int?] = []
     public private(set) var isChecking = false
@@ -21,12 +20,10 @@ public final class ServerStatusMonitor {
     public init(
         probe: any ServerStatusProbe = HTTPServerStatusProbe(),
         address: String = "api.thebloom.pw",
-        apiVersion: String,
         historyLimit: Int = 24
     ) {
         self.probe = probe
         self.address = address
-        self.apiVersion = apiVersion
         self.historyLimit = max(1, historyLimit)
     }
 
