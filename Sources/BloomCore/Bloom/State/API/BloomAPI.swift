@@ -23,6 +23,7 @@ public protocol BloomAPI: AnyObject {
     func restoreSession() async throws -> Data?
     func register() async throws -> (recoveryPhrase: String?, userJSON: Data)
     func login(recoveryKey: String) async throws -> Data
+    func rotateRecoveryKey() async throws -> String
     func messages(chatID: Int, beforeID: Int, sourceType: String) async throws -> [DecryptedMessageWithReply]
     func syncMessages(chatID: Int, afterID: Int) async throws -> [DecryptedMessageWithReply]
     func syncMessageDeletions(chatID: Int) async throws
@@ -105,6 +106,10 @@ public extension BloomAPI {
     }
 
     func clearRecoveryKeySaveFailure() {}
+
+    func rotateRecoveryKey() async throws -> String {
+        throw BloomAPIError.unavailable
+    }
 
     func bloomRootMemory() async -> BloomRootMemory {
         .zero

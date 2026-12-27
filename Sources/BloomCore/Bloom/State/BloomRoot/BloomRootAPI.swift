@@ -87,6 +87,12 @@ final class BloomRootAPI: BloomAPI {
         return userJSON
     }
 
+    func rotateRecoveryKey() async throws -> String {
+        let rawKey = try await client.rotateRecoveryKey()
+        saveRecoveryKey(rawKey)
+        return try MnemonicPhrase.phrase(fromRawKey: rawKey)
+    }
+
     func sendMessage(
         chatID: Int,
         content: String,

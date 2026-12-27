@@ -14,6 +14,19 @@
             }
         }
 
+        func rotateRecoveryKey() async throws -> String {
+            try await Task.sleep(for: latency)
+            try failIfNeeded()
+            let next = phrase == MockData.mnemonic ? MockData.alternateMnemonic : MockData.mnemonic
+            setRecoveryPhrase(next)
+            return next
+        }
+
+        func setRecoveryPhrase(_ value: String?) {
+            recoveryKey = value
+            phrase = value ?? MockData.mnemonic
+        }
+
         func sendMessageWithAttachments(
             _ request: AttachmentMessageRequest
         ) async throws -> DecryptedMessageWithReply {

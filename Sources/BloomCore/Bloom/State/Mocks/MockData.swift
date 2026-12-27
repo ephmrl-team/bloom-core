@@ -30,6 +30,10 @@
         witch collapse practice feed shame open despair creek road again ice least
         """
 
+        public static let alternateMnemonic = """
+        legal winner thank year wave sausage worth useful legal winner thank yellow
+        """
+
         public static let me = makeUser(
             id: "user_me",
             username: "mira",

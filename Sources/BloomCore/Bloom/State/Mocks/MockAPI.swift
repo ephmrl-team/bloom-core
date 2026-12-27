@@ -22,8 +22,9 @@
         }
 
         let scenario = MockScenario.current
-        private let latency = Duration.milliseconds(150)
-        private var recoveryKey: String?
+        let latency = Duration.milliseconds(150)
+        var recoveryKey: String?
+        var phrase = MockData.mnemonic
         private var syncTask: Task<Void, Never>?
         var messagesByChat: [Int: [DecryptedMessageWithReply]] = [:]
         var chatState = MockChatState()
@@ -42,14 +43,14 @@
         public func register() async throws -> (recoveryPhrase: String?, userJSON: Data) {
             try await Task.sleep(for: latency)
             try failIfNeeded()
-            recoveryKey = MockData.mnemonic
-            return try (MockData.mnemonic, MockData.encoded(MockData.me))
+            setRecoveryPhrase(MockData.mnemonic)
+            return try (phrase, MockData.encoded(MockData.me))
         }
 
         public func login(recoveryKey: String) async throws -> Data {
             try await Task.sleep(for: latency)
             try failIfNeeded()
-            self.recoveryKey = recoveryKey
+            setRecoveryPhrase(recoveryKey)
             return try MockData.encoded(MockData.me)
         }
 
@@ -197,11 +198,11 @@
         }
 
         public func clearRecoveryKey() {
-            recoveryKey = nil
+            setRecoveryPhrase(nil)
         }
 
         public func clearCredentials() {
-            recoveryKey = nil
+            setRecoveryPhrase(nil)
         }
 
         public func registerPushToken(token: String, environment: String) async throws {}
@@ -209,7 +210,7 @@
         public func unregisterPushToken(token: String) async throws {}
 
         public func recoveryPhrase() -> String? {
-            MockData.mnemonic
+            phrase
         }
 
         public func startSync() {

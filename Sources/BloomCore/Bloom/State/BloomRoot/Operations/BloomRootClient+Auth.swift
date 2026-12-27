@@ -19,6 +19,12 @@ extension BloomRootClient {
         }
     }
 
+    func rotateRecoveryKey() async throws -> String {
+        try await run { client, token in
+            try client.rotateRecoveryKey(token).rawRecoveryKey
+        }
+    }
+
     func restoreSession() async throws -> LoginResult {
         try await run { client, _ in
             let result = try client.restoreSession()

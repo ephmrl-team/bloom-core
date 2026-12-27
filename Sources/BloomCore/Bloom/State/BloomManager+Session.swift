@@ -70,6 +70,11 @@ public extension BloomManager {
         backend.recoveryPhrase()
     }
 
+    func resetRecoveryPhrase() async throws -> String {
+        await waitForStartup()
+        return try await backend.rotateRecoveryKey()
+    }
+
     func searchUsers(_ query: String) async throws -> [User] {
         try await backend.searchUsers(query: query)
     }
