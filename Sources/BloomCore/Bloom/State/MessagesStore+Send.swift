@@ -54,8 +54,8 @@ public extension MessagesStore {
         let replyToID = targetID ?? threadRootID
         let rootItem = rootID.flatMap { message(withID: $0) }
         let preview = targetID == nil
-            ? (replyToID == rootID ? rootItem?.content : nil)
-            : target?.content
+            ? (replyToID == rootID ? rootItem.map(Self.replyPreview(for:)) : nil)
+            : target.map(Self.replyPreview(for:))
         return MessageItem(
             id: id,
             clientMessageId: UUID().uuidString,
@@ -102,13 +102,16 @@ public extension MessagesStore {
                     await finishSendFailure(item, error: error)
                     return false
                 }
-                if retryDelayMilliseconds > 0 {
-                    let delay = retryDelayMilliseconds * (attempt + 1)
-                    try? await Task.sleep(for: .milliseconds(delay))
-                }
+                await waitBeforeRetry(attempt)
             }
         }
         return false
+    }
+
+    private func waitBeforeRetry(_ attempt: Int) async {
+        guard retryDelayMilliseconds > 0 else { return }
+        let delay = retryDelayMilliseconds * (attempt + 1)
+        try? await Task.sleep(for: .milliseconds(delay))
     }
 
     private func finishSendFailure(_ item: MessageItem, error: any Error) async {

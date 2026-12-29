@@ -60,8 +60,8 @@ public extension MessagesStore {
         let replyToID = targetID ?? (asReply ? threadRootID : nil)
         let rootItem = rootID.flatMap { message(withID: $0) }
         let preview = targetID == nil
-            ? (replyToID == rootID ? rootItem?.content : nil)
-            : target?.content
+            ? (replyToID == rootID ? rootItem.map(Self.replyPreview(for:)) : nil)
+            : target.map(Self.replyPreview(for:))
         return MessageItem(
             id: id,
             clientMessageId: UUID().uuidString,
