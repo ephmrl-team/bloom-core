@@ -6,7 +6,7 @@ extension BloomRootClient {
         client.isWebSocketConnected()
     }
 
-    func registerConnectionListener(_ listener: ClientConnectionListenerProtocol?) {
+    func registerConnectionListener(_ listener: (any MobileConnectionListenerProtocol)?) {
         client.register(listener)
     }
 
@@ -16,10 +16,7 @@ extension BloomRootClient {
 
     func reconnectWebSocket() async throws {
         try await run { client, _ in
-            let selector = NSSelectorFromString("reconnectWebSocket")
-            if client.responds(to: selector) {
-                _ = client.perform(selector)
-            }
+            client.reconnectWebSocket()
         }
     }
 }

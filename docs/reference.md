@@ -10,8 +10,9 @@ exists so the rules loaded in every session stay short.
 - `Package.swift` enables `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` via `.defaultIsolation(MainActor.self)`,
   `.swiftLanguageMode(.v5)`, `MemberImportVisibility` and `StrictConcurrency`.
 - Dependencies: `swift-collections` (`DequeModule`, from 1.6.0), `Bip39.swift` (`Bip39`, from 0.2.0) and the
-  binary target `BloomRoot` fetched from the public `bloom-root` release asset
-  `v1.2.2-beta/BloomRoot.xcframework.zip` (iOS device, iOS Simulator, macOS arm64+x86_64); local `Binaries/` is ignored.
+  binary target `BloomRoot` built locally from `bloom-root` master (`b179907`) into
+  `Binaries/BloomRoot.xcframework` via the `mobile` gomobile facade (iOS device, iOS Simulator, macOS arm64+x86_64);
+  local `Binaries/` is ignored.
 - `BloomRoot` is an implementation detail: host apps import only `BloomCore`.
 - Host apps keep `Localizable.xcstrings`; `String(localized:)` resolves against `Bundle.main` in the app.
 

@@ -3,10 +3,10 @@ import Foundation
 
 extension BloomRootClient {
     func getUnsentMessages(chatID: Int) async throws -> [UnsentMessage] {
-        let data = try await run { client, _ in
-            try client.getUnsentMessages(chatID)
+        try await run { client, _ in
+            let data = try client.getUnsentMessages(chatID)
+            return try BloomRootProtoDecoder.decodeUnsentMessages(data)
         }
-        return try await BloomRootJSON.decode([UnsentMessage].self, from: data)
     }
 
     func deleteUnsentMessage(id: Int64) async throws {
@@ -16,16 +16,16 @@ extension BloomRootClient {
     }
 
     func resendUnsentMessage(id: Int64) async throws -> DecryptedMessageWithReply {
-        let data = try await run { client, token in
-            try client.resendUnsentMessage(token, id_: id)
+        try await run { client, token in
+            let data = try client.resendUnsentMessage(token, id_: id)
+            return try BloomRootProtoDecoder.decodeMessageWithReply(data)
         }
-        return try await BloomRootJSON.decode(DecryptedMessageWithReply.self, from: data)
     }
 
     func resendUnsentMessages(chatID: Int) async throws -> UnsentResendResult {
-        let data = try await run { client, token in
-            try client.resendUnsentMessages(token, chatID: chatID)
+        try await run { client, token in
+            let data = try client.resendUnsentMessages(token, chatID: chatID)
+            return try BloomRootProtoDecoder.decodeUnsentResendResult(data)
         }
-        return try await BloomRootJSON.decode(UnsentResendResult.self, from: data)
     }
 }

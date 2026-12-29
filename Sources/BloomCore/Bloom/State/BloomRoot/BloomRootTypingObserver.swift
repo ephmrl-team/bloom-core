@@ -2,7 +2,7 @@
 import Foundation
 import OSLog
 
-final class BloomRootTypingObserver: NSObject, ClientTypingListenerProtocol, @unchecked Sendable {
+final class BloomRootTypingObserver: NSObject, MobileTypingListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (TypingUpdateEvent) -> Void
     private let queue: BloomRootEventQueue
 
@@ -11,13 +11,13 @@ final class BloomRootTypingObserver: NSObject, ClientTypingListenerProtocol, @un
         self.onUpdate = onUpdate
     }
 
-    func onTypingUpdated(_ typingJSON: Data?) {
-        guard let typingJSON else { return }
+    func onTypingUpdated(_ typingProto: Data?) {
+        guard let typingProto else { return }
 
         let update = onUpdate
         queue.enqueue {
             do {
-                let event = try await BloomRootJSON.decode(TypingUpdateEvent.self, from: typingJSON)
+                let event = try BloomRootProtoDecoder.decodeTypingUpdateEvent(typingProto)
                 await MainActor.run { update(event) }
             } catch {
                 Logger.bloom.error("typing listener decode failed: \(error, privacy: .private)")

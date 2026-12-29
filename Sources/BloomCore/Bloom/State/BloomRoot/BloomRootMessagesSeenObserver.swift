@@ -2,7 +2,7 @@
 import Foundation
 import OSLog
 
-final class BloomRootMessagesSeenObserver: NSObject, ClientMessagesSeenListenerProtocol, @unchecked Sendable {
+final class BloomRootMessagesSeenObserver: NSObject, MobileMessagesSeenListenerProtocol, @unchecked Sendable {
     private let onSeen: @MainActor @Sendable (MessageSeenEvent) -> Void
     private let queue: BloomRootEventQueue
 
@@ -11,16 +11,13 @@ final class BloomRootMessagesSeenObserver: NSObject, ClientMessagesSeenListenerP
         self.onSeen = onSeen
     }
 
-    func onMessagesSeen(_ messagesSeenJSON: Data?) {
-        guard let messagesSeenJSON else { return }
+    func onMessagesSeen(_ messagesSeenProto: Data?) {
+        guard let messagesSeenProto else { return }
 
         let seen = onSeen
         queue.enqueue {
             do {
-                let event = try await BloomRootJSON.decode(
-                    MessageSeenEvent.self,
-                    from: messagesSeenJSON
-                )
+                let event = try BloomRootProtoDecoder.decodeMessageSeenEvent(messagesSeenProto)
                 await MainActor.run { seen(event) }
             } catch {
                 Logger.bloom.error("messages seen listener decode failed: \(error, privacy: .private)")

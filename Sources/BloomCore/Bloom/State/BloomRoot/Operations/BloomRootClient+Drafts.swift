@@ -3,17 +3,17 @@ import Foundation
 
 extension BloomRootClient {
     func getDraft(chatID: Int) async throws -> Draft {
-        let data = try await run { client, _ in
-            try client.getDraft(chatID)
+        try await run { client, _ in
+            let data = try client.getDraft(chatID)
+            return try BloomRootProtoDecoder.decodeDraft(data)
         }
-        return try await BloomRootJSON.decode(Draft.self, from: data)
     }
 
     func saveDraft(chatID: Int, content: String) async throws -> Draft {
-        let data = try await run { client, _ in
-            try client.saveDraft(chatID, content: content)
+        try await run { client, _ in
+            let data = try client.saveDraft(chatID, content: content)
+            return try BloomRootProtoDecoder.decodeDraft(data)
         }
-        return try await BloomRootJSON.decode(Draft.self, from: data)
     }
 
     func deleteDraft(chatID: Int) async throws {

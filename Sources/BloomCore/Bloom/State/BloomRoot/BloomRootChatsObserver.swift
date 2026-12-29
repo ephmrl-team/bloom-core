@@ -1,7 +1,8 @@
-import BloomRoot
+@preconcurrency import BloomRoot
 import Foundation
+import OSLog
 
-final class BloomRootChatsObserver: NSObject, ClientChatsListenerProtocol, @unchecked Sendable {
+final class BloomRootChatsObserver: NSObject, MobileChatsListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (Data) -> Void
     private let queue: BloomRootEventQueue
 
@@ -10,12 +11,18 @@ final class BloomRootChatsObserver: NSObject, ClientChatsListenerProtocol, @unch
         self.onUpdate = onUpdate
     }
 
-    func onChatsUpdated(_ chatsJSON: Data?) {
-        guard let data = chatsJSON else { return }
+    func onChatsUpdated(_ chatsProto: Data?) {
+        guard let chatsProto else { return }
 
         let update = onUpdate
         queue.enqueue {
-            await MainActor.run { update(data) }
+            do {
+                let chats = try BloomRootProtoDecoder.decodeChatList(chatsProto)
+                let data = try BloomRootJSON.makeEncoder().encode(chats)
+                await MainActor.run { update(data) }
+            } catch {
+                Logger.bloom.error("chats listener decode failed: \(error, privacy: .private)")
+            }
         }
     }
 }

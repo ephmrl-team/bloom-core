@@ -1,7 +1,7 @@
 @preconcurrency import BloomRoot
 import Foundation
 
-final class BloomRootConnectionListener: NSObject, ClientConnectionListenerProtocol, @unchecked Sendable {
+final class BloomRootConnectionListener: NSObject, MobileConnectionListenerProtocol, @unchecked Sendable {
     private let onChange: @MainActor @Sendable (Bool) -> Void
     private let queue: BloomRootEventQueue
 

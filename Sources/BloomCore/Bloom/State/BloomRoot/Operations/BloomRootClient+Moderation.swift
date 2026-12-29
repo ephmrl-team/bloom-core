@@ -20,10 +20,10 @@ extension BloomRootClient {
     }
 
     func isUserBlocked(userID: String) async throws -> Bool {
-        let data = try await run { client, token in
-            try client.isUserBlocked(token, userID: userID)
+        try await run { client, token in
+            let data = try client.isUserBlocked(token, userID: userID)
+            return try BloomRootProtoDecoder.decodeUserBlockState(data).isBlocked
         }
-        return try await BloomRootJSON.decode(UserBlockState.self, from: data).isBlocked
     }
 
     func reportUser(userID: String, reason: String) async throws {
@@ -33,7 +33,7 @@ extension BloomRootClient {
     }
 
     func deleteAccount() async throws {
-        _ = try await run { client, token in
+        try await run { client, token in
             try client.deleteAccount(token)
         }
     }

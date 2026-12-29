@@ -39,8 +39,8 @@ final class BloomRootAPI: BloomAPI {
     func bloomRootMemory() async -> BloomRootMemory {
         do {
             return try await client.run { client, _ in
-                let data = try client.memoryUsageJSON()
-                return try BloomRootJSON.makeDecoder().decode(BloomRootMemory.self, from: data)
+                let data = try client.memoryUsage()
+                return try BloomRootProtoDecoder.decodeMemory(data)
             }
         } catch {
             Logger.bloom.error("bloom-root memory stats failed: \(error, privacy: .private)")

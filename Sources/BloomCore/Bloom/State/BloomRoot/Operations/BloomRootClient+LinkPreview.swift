@@ -3,27 +3,27 @@ import Foundation
 
 extension BloomRootClient {
     func updateLinkPreview(chatID: Int, text: String) async throws -> LinkPreviewState {
-        let data = try await run { client, _ in
-            try client.updateLinkPreview(chatID, url: text)
+        try await run { client, _ in
+            let data = try client.updateLinkPreview(chatID, url: text)
+            return try BloomRootProtoDecoder.decodeLinkPreviewState(data)
         }
-        return try await BloomRootJSON.decode(LinkPreviewState.self, from: data)
     }
 
     func getLinkPreview(chatID: Int) async throws -> LinkPreviewState {
-        let data = try await run { client, _ in
-            try client.getLinkPreview(chatID)
+        try await run { client, _ in
+            let data = try client.getLinkPreview(chatID)
+            return try BloomRootProtoDecoder.decodeLinkPreviewState(data)
         }
-        return try await BloomRootJSON.decode(LinkPreviewState.self, from: data)
     }
 
     func cancelLinkPreview(chatID: Int) async throws -> LinkPreviewState {
-        let data = try await run { client, _ in
-            try client.cancelLinkPreview(chatID)
+        try await run { client, _ in
+            let data = try client.cancelLinkPreview(chatID)
+            return try BloomRootProtoDecoder.decodeLinkPreviewState(data)
         }
-        return try await BloomRootJSON.decode(LinkPreviewState.self, from: data)
     }
 
-    func registerLinkPreviewListener(_ listener: ClientLinkPreviewListenerProtocol?) {
+    func registerLinkPreviewListener(_ listener: (any MobileLinkPreviewListenerProtocol)?) {
         client.register(listener)
     }
 

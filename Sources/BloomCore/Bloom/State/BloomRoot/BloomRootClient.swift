@@ -6,14 +6,14 @@ import OSLog
 final class BloomRootClient {
     /// The BloomRoot release bundled with this build, as reported by the framework.
     static var version: String {
-        ClientVersion()
+        MobileVersion()
     }
 
-    private(set) var client: ClientBloomClient
+    private(set) var client: MobileMobileClient
     private var isInitialized = false
 
     init(configuration: BloomRootConfiguration) throws {
-        guard let client = ClientNewClient(
+        guard let client = MobileNewMobileClient(
             configuration.baseURL,
             configuration.websocketURL,
             configuration.storagePath,
@@ -48,10 +48,10 @@ final class BloomRootClient {
     }
 
     func run<T: Sendable>(
-        _ operation: @escaping @Sendable (ClientBloomClient, ClientCancelToken?) throws -> T
+        _ operation: @escaping @Sendable (MobileMobileClient, MobileCancelToken?) throws -> T
     ) async throws -> T {
         let client = client
-        let token = CancelTokenHandle(token: ClientNewCancelToken())
+        let token = CancelTokenHandle(token: MobileNewCancelToken())
         return try await withTaskCancellationHandler {
             try await Task.detached(priority: .userInitiated) { @Sendable in
                 try operation(client, token.token)
@@ -63,7 +63,7 @@ final class BloomRootClient {
 }
 
 private nonisolated struct CancelTokenHandle: @unchecked Sendable {
-    let token: ClientCancelToken?
+    let token: MobileCancelToken?
 
     func cancel() {
         token?.cancel()

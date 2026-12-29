@@ -2,7 +2,7 @@
 import Foundation
 import OSLog
 
-final class BloomRootMessagesObserver: NSObject, ClientMessagesListenerProtocol, @unchecked Sendable {
+final class BloomRootMessagesObserver: NSObject, MobileMessagesListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (DecryptedMessageWithReply) -> Void
     private let queue: BloomRootEventQueue
 
@@ -14,16 +14,13 @@ final class BloomRootMessagesObserver: NSObject, ClientMessagesListenerProtocol,
         self.onUpdate = onUpdate
     }
 
-    func onNewMessage(_ messageJSON: Data?) {
-        guard let messageJSON else { return }
+    func onNewMessage(_ messageProto: Data?) {
+        guard let messageProto else { return }
 
         let update = onUpdate
         queue.enqueue {
             do {
-                let message = try await BloomRootJSON.decode(
-                    DecryptedMessageWithReply.self,
-                    from: messageJSON
-                )
+                let message = try BloomRootProtoDecoder.decodeMessageWithReply(messageProto)
                 await MainActor.run { update(message) }
             } catch {
                 Logger.bloom.error("message listener decode failed: \(error, privacy: .private)")

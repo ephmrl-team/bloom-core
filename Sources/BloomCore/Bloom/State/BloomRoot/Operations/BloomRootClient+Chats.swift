@@ -3,30 +3,32 @@ import Foundation
 
 extension BloomRootClient {
     func createChat(_ request: CreateChatRequest) async throws -> ChatResponse {
-        let data = try await run { client, token in
-            let sdkRequest = ClientCreateChatRequest()
-            sdkRequest.userID = request.userId
-            return try client.createChat(token, receiverUser: sdkRequest)
+        try await run { client, token in
+            let data = try client.createChat(token, userID: request.userId)
+            return try BloomRootProtoDecoder.decodeChat(data)
         }
-        return try await BloomRootJSON.decode(ChatResponse.self, from: data)
     }
 
     func getChatsData() async throws -> Data {
         try await run { client, token in
-            try client.getChats(token)
+            let data = try client.getChats(token)
+            let chats = try BloomRootProtoDecoder.decodeChatList(data)
+            return try BloomRootJSON.makeEncoder().encode(chats)
         }
     }
 
     func getChats() async throws -> [ChatResponse] {
-        let data = try await getChatsData()
-        return try await BloomRootJSON.decode([ChatResponse].self, from: data)
+        try await run { client, token in
+            let data = try client.getChats(token)
+            return try BloomRootProtoDecoder.decodeChatList(data)
+        }
     }
 
     func getLocalChats() async throws -> [ChatResponse] {
-        let data = try await run { client, _ in
-            try client.getLocalChats()
+        try await run { client, _ in
+            let data = try client.getLocalChats()
+            return try BloomRootProtoDecoder.decodeChatList(data)
         }
-        return try await BloomRootJSON.decode([ChatResponse].self, from: data)
     }
 
     func setChatMuted(chatID: Int, isMuted: Bool) async throws {
@@ -55,7 +57,7 @@ extension BloomRootClient {
         client.stopChatsSync()
     }
 
-    func registerChatsListener(_ listener: ClientChatsListenerProtocol?) {
+    func registerChatsListener(_ listener: (any MobileChatsListenerProtocol)?) {
         client.register(listener)
     }
 

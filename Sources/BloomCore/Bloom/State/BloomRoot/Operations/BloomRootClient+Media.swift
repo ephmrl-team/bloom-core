@@ -3,22 +3,26 @@ import Foundation
 
 extension BloomRootClient {
     func uploadMedia(_ input: MediaUploadInput) async throws -> MediaAttachment {
-        let json = try jsonString(input)
-        let data = try await run { client, token in
-            try client.uploadMediaJSON(token, inputJSON: json)
+        try await run { client, token in
+            let inputProto = BloomRootProtoEncoder.mediaUploadInput(input)
+            let data = try client.uploadMediaProto(token, inputProto: inputProto)
+            return try BloomRootProtoDecoder.decodeAttachment(data)
         }
-        return try await BloomRootJSON.decode(MediaAttachment.self, from: data)
     }
 
     func downloadMedia(
         _ attachment: MediaAttachment,
         destinationPath: String = ""
     ) async throws -> MediaDownloadResult {
-        let json = try jsonString(attachment)
-        let data = try await run { client, token in
-            try client.downloadMediaJSON(token, attachmentJSON: json, destinationPath: destinationPath)
+        try await run { client, token in
+            let attachmentProto = BloomRootProtoEncoder.mediaAttachment(attachment)
+            let data = try client.downloadMediaProto(
+                token,
+                attachmentProto: attachmentProto,
+                destinationPath: destinationPath
+            )
+            return try BloomRootProtoDecoder.decodeDownloadResult(data)
         }
-        return try await BloomRootJSON.decode(MediaDownloadResult.self, from: data)
     }
 
     func deleteMediaFile(uploadID: Int64) async throws {
@@ -28,48 +32,40 @@ extension BloomRootClient {
     }
 
     func deleteMediaAttachment(_ attachment: MediaAttachment) async throws {
-        let json = try jsonString(attachment)
-        _ = try await run { client, token in
-            try client.deleteMediaAttachmentJSON(token, attachmentJSON: json)
+        try await run { client, token in
+            let attachmentProto = BloomRootProtoEncoder.mediaAttachment(attachment)
+            _ = try client.deleteMediaAttachmentProto(token, attachmentProto: attachmentProto)
         }
     }
 
     func getMediaQuota() async throws -> MediaQuota {
-        let data = try await run { client, token in
-            try client.getMediaQuota(token)
+        try await run { client, token in
+            let data = try client.getMediaQuota(token)
+            return try BloomRootProtoDecoder.decodeQuota(data)
         }
-        return try await BloomRootJSON.decode(MediaQuota.self, from: data)
     }
 
     func listMediaFiles(limit: Int = 50, beforeID: Int64 = 0) async throws -> MediaFileList {
-        let data = try await run { client, token in
-            try client.listMediaFiles(token, limit: limit, beforeID: beforeID)
+        try await run { client, token in
+            let data = try client.listMediaFiles(token, limit: limit, beforeID: beforeID)
+            return try BloomRootProtoDecoder.decodeMediaFileList(data)
         }
-        return try await BloomRootJSON.decode(MediaFileList.self, from: data)
     }
 
     func sendMessageWithAttachments(
         _ request: AttachmentMessageRequest
     ) async throws -> DecryptedMessageWithReply {
-        let json = try jsonString(request.attachments)
-        let data = try await run { client, token in
-            try client.sendMessage(
-                withAttachmentsJSON: token,
+        try await run { client, token in
+            let attachmentsProto = BloomRootProtoEncoder.mediaAttachmentList(request.attachments)
+            let data = try client.sendMessage(
+                withAttachmentsProto: token,
                 chatID: request.chatID,
                 replyToID: request.replyToID,
                 caption: request.content,
-                attachmentsJSON: json,
+                attachmentsProto: attachmentsProto,
                 clientMessageID: request.clientMessageID
             )
+            return try BloomRootProtoDecoder.decodeMessageWithReply(data)
         }
-        return try await BloomRootJSON.decode(DecryptedMessageWithReply.self, from: data)
-    }
-
-    private func jsonString<T: Encodable>(_ value: T) throws -> String {
-        let data = try BloomRootJSON.makeEncoder().encode(value)
-        guard let string = String(bytes: data, encoding: .utf8) else {
-            throw BloomRootError.missingPayload
-        }
-        return string
     }
 }

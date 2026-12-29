@@ -2,7 +2,7 @@
 import Foundation
 import OSLog
 
-final class BloomRootMessagesDeletedObserver: NSObject, ClientMessagesDeletedListenerProtocol, @unchecked Sendable {
+final class BloomRootMessagesDeletedObserver: NSObject, MobileMessagesDeletedListenerProtocol, @unchecked Sendable {
     private let onDeleted: @MainActor @Sendable (MessageDeletedEvent) -> Void
     private let queue: BloomRootEventQueue
 
@@ -14,16 +14,13 @@ final class BloomRootMessagesDeletedObserver: NSObject, ClientMessagesDeletedLis
         self.onDeleted = onDeleted
     }
 
-    func onMessagesDeleted(_ messagesDeletedJSON: Data?) {
-        guard let messagesDeletedJSON else { return }
+    func onMessagesDeleted(_ messagesDeletedProto: Data?) {
+        guard let messagesDeletedProto else { return }
 
         let deleted = onDeleted
         queue.enqueue {
             do {
-                let event = try await BloomRootJSON.decode(
-                    MessageDeletedEvent.self,
-                    from: messagesDeletedJSON
-                )
+                let event = try BloomRootProtoDecoder.decodeMessageDeletedEvent(messagesDeletedProto)
                 await MainActor.run { deleted(event) }
             } catch {
                 Logger.bloom.error("messages deleted listener decode failed: \(error, privacy: .private)")

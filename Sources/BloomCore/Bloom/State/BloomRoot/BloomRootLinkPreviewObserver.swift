@@ -2,7 +2,7 @@
 import Foundation
 import OSLog
 
-final class BloomRootLinkPreviewObserver: NSObject, ClientLinkPreviewListenerProtocol, @unchecked Sendable {
+final class BloomRootLinkPreviewObserver: NSObject, MobileLinkPreviewListenerProtocol, @unchecked Sendable {
     private let onUpdate: @MainActor @Sendable (LinkPreviewState) -> Void
     private let queue: BloomRootEventQueue
 
@@ -11,13 +11,13 @@ final class BloomRootLinkPreviewObserver: NSObject, ClientLinkPreviewListenerPro
         self.onUpdate = onUpdate
     }
 
-    func onLinkPreviewUpdated(_ linkPreviewJSON: Data?) {
-        guard let linkPreviewJSON else { return }
+    func onLinkPreviewUpdated(_ linkPreviewProto: Data?) {
+        guard let linkPreviewProto else { return }
 
         let update = onUpdate
         queue.enqueue {
             do {
-                let state = try await BloomRootJSON.decode(LinkPreviewState.self, from: linkPreviewJSON)
+                let state = try BloomRootProtoDecoder.decodeLinkPreviewState(linkPreviewProto)
                 await MainActor.run { update(state) }
             } catch {
                 Logger.bloom.error("link preview listener decode failed: \(error, privacy: .private)")

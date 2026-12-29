@@ -7,17 +7,22 @@ extension BloomRootClient {
         beforeID: Int = 0,
         sourceType: String = "auto"
     ) async throws -> [DecryptedMessageWithReply] {
-        let data = try await run { client, token in
-            try client.loadMessagesJSON(token, sourceType: sourceType, chatID: chatID, beforeID: beforeID)
+        try await run { client, token in
+            let data = try client.loadMessagesProto(
+                token,
+                sourceType: sourceType,
+                chatID: chatID,
+                beforeID: beforeID
+            )
+            return try BloomRootProtoDecoder.decodeMessageList(data)
         }
-        return try await BloomRootJSON.decode([DecryptedMessageWithReply].self, from: data)
     }
 
     func syncMessages(chatID: Int, afterID: Int = 0) async throws -> [DecryptedMessageWithReply] {
-        let data = try await run { client, token in
-            try client.syncMessagesJSON(token, chatID: chatID, afterID: afterID)
+        try await run { client, token in
+            let data = try client.syncMessagesProto(token, chatID: chatID, afterID: afterID)
+            return try BloomRootProtoDecoder.decodeMessageList(data)
         }
-        return try await BloomRootJSON.decode([DecryptedMessageWithReply].self, from: data)
     }
 
     func syncMessageDeletions(chatID: Int) async throws {
@@ -33,8 +38,8 @@ extension BloomRootClient {
         afterID: Int = 0,
         count: Int = 100
     ) async throws -> [DecryptedMessageWithReply] {
-        let data = try await run { client, token in
-            try client.loadThreadMessages(
+        try await run { client, token in
+            let data = try client.loadThreadMessages(
                 token,
                 chatID: chatID,
                 messageID: messageID,
@@ -42,20 +47,17 @@ extension BloomRootClient {
                 afterID: afterID,
                 count: count
             )
+            return try BloomRootProtoDecoder.decodeMessageList(data)
         }
-        return try await BloomRootJSON.decode([DecryptedMessageWithReply].self, from: data)
     }
 
     func markMessagesSeen(chatID: Int, messageIDs: [Int]) async throws {
-        let messageIDsJSON = try String(
-            data: JSONEncoder().encode(messageIDs),
-            encoding: .utf8
-        ) ?? "[]"
-        _ = try await run { client, token in
-            try client.markMessagesSeenJSON(
+        try await run { client, token in
+            let messageIDsProto = BloomRootProtoEncoder.messageIDs(messageIDs)
+            _ = try client.markMessagesSeenProto(
                 token,
                 chatID: chatID,
-                messageIDsJSON: messageIDsJSON
+                messageIDsProto: messageIDsProto
             )
         }
     }
@@ -66,19 +68,19 @@ extension BloomRootClient {
         content: String,
         clientMessageID: String
     ) async throws -> DecryptedMessageWithReply {
-        let data = try await run { client, token in
-            try client.sendMessage(
-                withClientID: token,
+        try await run { client, token in
+            let data = try client.sendMessageProto(
+                token,
                 chatID: chatID,
                 replyToID: replyToID,
                 content: content,
                 clientMessageID: clientMessageID
             )
+            return try BloomRootProtoDecoder.decodeMessageWithReply(data)
         }
-        return try await BloomRootJSON.decode(DecryptedMessageWithReply.self, from: data)
     }
 
-    func registerMessagesListener(_ listener: ClientMessagesListenerProtocol?) {
+    func registerMessagesListener(_ listener: (any MobileMessagesListenerProtocol)?) {
         client.register(listener)
     }
 
@@ -86,7 +88,7 @@ extension BloomRootClient {
         client.unregisterMessagesListener()
     }
 
-    func registerMessagesSeenListener(_ listener: ClientMessagesSeenListenerProtocol?) {
+    func registerMessagesSeenListener(_ listener: (any MobileMessagesSeenListenerProtocol)?) {
         client.register(listener)
     }
 

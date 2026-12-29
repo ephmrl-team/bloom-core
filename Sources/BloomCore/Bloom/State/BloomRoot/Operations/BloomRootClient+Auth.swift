@@ -5,8 +5,10 @@ extension BloomRootClient {
     func register() async throws -> RegisterResult {
         try await run { client, token in
             let result = try client.register(token)
+            let user = try BloomRootProtoDecoder.decodeUser(result.userProto ?? Data())
+            let userJSON = try BloomRootJSON.makeEncoder().encode(user)
             return RegisterResult(
-                userJSON: result.userJSON,
+                userJSON: userJSON,
                 rawRecoveryKey: result.rawRecoveryKey
             )
         }
@@ -15,26 +17,31 @@ extension BloomRootClient {
     func login(rawRecoveryKey: String) async throws -> LoginResult {
         try await run { client, token in
             let result = try client.login(token, rawRecoveryKey: rawRecoveryKey)
-            return LoginResult(userJSON: result.userJSON)
+            let user = try BloomRootProtoDecoder.decodeUser(result.userProto ?? Data())
+            let userJSON = try BloomRootJSON.makeEncoder().encode(user)
+            return LoginResult(userJSON: userJSON)
         }
     }
 
     func rotateRecoveryKey() async throws -> String {
         try await run { client, token in
-            try client.rotateRecoveryKey(token).rawRecoveryKey
+            let data = try client.rotateRecoveryKey(token)
+            return try BloomRootProtoDecoder.decodeRotateRecoveryKey(data)
         }
     }
 
     func restoreSession() async throws -> LoginResult {
         try await run { client, _ in
             let result = try client.restoreSession()
-            return LoginResult(userJSON: result.userJSON)
+            let user = try BloomRootProtoDecoder.decodeUser(result.userProto ?? Data())
+            let userJSON = try BloomRootJSON.makeEncoder().encode(user)
+            return LoginResult(userJSON: userJSON)
         }
     }
 
     func updateCredentials(userJSON: Data) async throws {
         try await run { client, _ in
-            _ = try client.updateCredentialsUserJSON(userJSON)
+            try client.updateCredentialsUserJSON(userJSON)
         }
     }
 

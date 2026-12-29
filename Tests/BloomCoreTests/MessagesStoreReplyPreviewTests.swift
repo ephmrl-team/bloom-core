@@ -4,6 +4,7 @@
 //
 
 import BloomCore
+import Foundation
 import Testing
 
 @MainActor
