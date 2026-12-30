@@ -52,6 +52,7 @@ public final class MessagesStore {
     @ObservationIgnored var pendingSendCount = 0
     @ObservationIgnored var linkPreviewTask: Task<Void, Never>?
     public private(set) var peerIsTyping = false
+    public internal(set) var peerIsRecording = false
     @ObservationIgnored var typingRenderID: UUID?
     @ObservationIgnored var typingRemovalTask: Task<Void, Never>?
     public var replyTarget: MessageItem?
@@ -149,6 +150,7 @@ public final class MessagesStore {
         typingRemovalTask?.cancel()
         typingRemovalTask = nil
         peerIsTyping = false
+        peerIsRecording = false
         typingRenderID = nil
         clearAppearing(renderID)
         replaceItem(at: index, with: MessageItem(message, currentUserID: currentUserID, renderID: renderID))

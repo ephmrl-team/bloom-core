@@ -37,6 +37,26 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
         threadRootID ?? id
     }
 
+    public func withAttachments(_ attachments: [MediaAttachment]) -> MessageItem {
+        MessageItem(
+            id: id,
+            clientMessageId: clientMessageId,
+            content: content,
+            date: date,
+            sentAt: sentAt,
+            me: me,
+            renderID: renderID,
+            seenAt: seenAt,
+            isTyping: isTyping,
+            replyToID: replyToID,
+            replyPreview: replyPreview,
+            threadRootID: threadRootID,
+            threadReplyCount: threadReplyCount,
+            attachments: attachments,
+            preview: preview
+        )
+    }
+
     /// Old rows can predate `thread_root_id`; their reply chain still identifies the flat thread.
     public func withThreadRootID(_ root: Int) -> MessageItem {
         MessageItem(

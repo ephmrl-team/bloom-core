@@ -14,11 +14,26 @@ extension MessagesStore {
         }
     }
 
+    public func setPeerRecording(_ recording: Bool) {
+        guard chatID >= 0 else { return }
+        guard recording != peerIsRecording else { return }
+        peerIsRecording = recording
+        if recording {
+            ensureTypingItem()
+        } else if !peerIsTyping {
+            scheduleTypingRemoval()
+        }
+    }
+
     private func beginTyping() {
-        typingRemovalTask?.cancel()
-        typingRemovalTask = nil
         guard !peerIsTyping else { return }
         setPeerTypingState(true)
+        ensureTypingItem()
+    }
+
+    private func ensureTypingItem() {
+        typingRemovalTask?.cancel()
+        typingRemovalTask = nil
         // A stop event keeps the bubble for a moment; a message can still morph it.
         guard dataIndexByID[Self.typingItemID] == nil else { return }
         let item = MessageItem(
@@ -36,6 +51,11 @@ extension MessagesStore {
     private func endTyping() {
         guard peerIsTyping else { return }
         setPeerTypingState(false)
+        guard !peerIsRecording else { return }
+        scheduleTypingRemoval()
+    }
+
+    private func scheduleTypingRemoval() {
         typingRemovalTask?.cancel()
         typingRemovalTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(300))
@@ -46,7 +66,9 @@ extension MessagesStore {
 
     private func removeTypingItem() {
         typingRemovalTask = nil
-        guard !peerIsTyping, let index = dataIndexByID[Self.typingItemID], data[index].isTyping else { return }
+        guard !peerIsTyping, !peerIsRecording,
+              let index = dataIndexByID[Self.typingItemID], data[index].isTyping
+        else { return }
         if let renderID = typingRenderID {
             clearAppearing(renderID)
         }

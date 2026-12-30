@@ -136,6 +136,7 @@ extension MessagesStore {
         typingRemovalTask?.cancel()
         typingRemovalTask = nil
         setPeerTypingState(false)
+        peerIsRecording = false
         typingRenderID = nil
     }
 

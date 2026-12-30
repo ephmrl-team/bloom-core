@@ -1,3 +1,4 @@
+import DequeModule
 import Foundation
 
 @MainActor
@@ -19,6 +20,42 @@ public extension MessagesStore {
         return Task {
             await deliver(item, backend: backend)
         }
+    }
+
+    @discardableResult
+    func beginAttachmentUpload(
+        _ attachment: MediaAttachment,
+        caption: String = "",
+        asReply: Bool = true
+    ) -> Int? {
+        let body = caption.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let backend else { return nil }
+        _ = backend
+        let pendingID = nextPendingID
+        nextPendingID -= 1
+        let item = attachmentMessage([attachment], body: body, id: pendingID, asReply: asReply)
+        markAppearing(item.renderID)
+        appendItem(item)
+        return pendingID
+    }
+
+    @discardableResult
+    func completeAttachmentUpload(
+        pendingID: Int,
+        attachment: MediaAttachment
+    ) async -> Bool {
+        guard let backend, let index = dataIndexByID[pendingID] else { return false }
+        let item = data[index].withAttachments([attachment])
+        replaceItem(at: index, with: item)
+        return await deliver(item, backend: backend)
+    }
+
+    func removePendingAttachment(id: Int) {
+        guard let index = dataIndexByID[id], data.indices.contains(index) else { return }
+        let item = data[index]
+        clearAppearing(item.renderID)
+        clearUnsent(item.id)
+        removeItem(at: index)
     }
 
     func sendMessage(
