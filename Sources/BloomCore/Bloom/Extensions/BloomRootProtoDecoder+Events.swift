@@ -111,6 +111,29 @@ nonisolated extension BloomRootProtoDecoder {
         )
     }
 
+    static func decodeRecordingUpdateEvent(_ data: Data) throws -> RecordingUpdateEvent {
+        var reader = BloomRootProtoReader(data)
+        var type = ""
+        var chatID = 0
+        var userID = ""
+        var isRecording = false
+        while let field = try reader.nextField() {
+            switch (field.number, field.wireType) {
+            case (1, 2): type = try reader.readString()
+            case (2, 0): chatID = Int(try reader.readInt64())
+            case (3, 2): userID = try reader.readString()
+            case (4, 0): isRecording = try reader.readBool()
+            default: try reader.skipField(field)
+            }
+        }
+        return RecordingUpdateEvent(
+            type: type.isEmpty ? "recording.update" : type,
+            chatId: chatID,
+            userId: userID,
+            isRecording: isRecording
+        )
+    }
+
     static func decodeLinkPreviewState(_ data: Data) throws -> LinkPreviewState {
         var reader = BloomRootProtoReader(data)
         var chatID = 0

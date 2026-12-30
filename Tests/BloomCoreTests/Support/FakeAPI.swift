@@ -32,6 +32,8 @@ final class FakeAPI: BloomAPI {
     var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
     var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)?
+    var onRecordingUpdate: (@MainActor (RecordingUpdateEvent) -> Void)?
+    var onMediaProgress: (@MainActor (MediaProgressEvent) -> Void)?
     var isConnected = true
 
     var initializeError: Error?

@@ -52,6 +52,14 @@ extension BloomRootClient {
         }
     }
 
+    func registerProgressListener(_ listener: (any MobileMediaProgressListenerProtocol)?) {
+        client.register(listener)
+    }
+
+    func unregisterProgressListener() {
+        client.unregisterProgressListener()
+    }
+
     func sendMessageWithAttachments(
         _ request: AttachmentMessageRequest
     ) async throws -> DecryptedMessageWithReply {

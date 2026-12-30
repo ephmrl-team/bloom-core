@@ -26,6 +26,26 @@ extension BloomRootClient {
         }
     }
 
+    func startRecording(chatID: Int) async throws {
+        try await run { client, _ in
+            try client.startRecording(chatID)
+        }
+    }
+
+    func stopRecording(chatID: Int) async throws {
+        try await run { client, _ in
+            try client.stopRecording(chatID)
+        }
+    }
+
+    func registerRecordingListener(_ listener: (any MobileRecordingListenerProtocol)?) {
+        client.register(listener)
+    }
+
+    func unregisterRecordingListener() {
+        client.unregisterRecordingListener()
+    }
+
     func registerTypingListener(_ listener: (any MobileTypingListenerProtocol)?) {
         client.register(listener)
     }

@@ -30,6 +30,8 @@ public final class BloomManager {
     public var isPinLimitReached = false
     public private(set) var isConnected = false
     public var typingChatIDs: Set<Int> = []
+    public var recordingChatIDs: Set<Int> = []
+    public internal(set) var mediaUploadProgress: [String: Double] = [:]
     /// Async link preview state per chat, fed by bloom-root's listener.
     public internal(set) var linkPreviewStates: [Int: LinkPreviewState] = [:]
     /// Last known draft text per chat, kept in sync with the composer.
@@ -39,6 +41,9 @@ public final class BloomManager {
     @ObservationIgnored public let backend: any BloomAPI
     @ObservationIgnored private let trustStore: FingerprintTrustStore
     @ObservationIgnored var typingExpiryTasks: [Int: Task<Void, Never>] = [:]
+    @ObservationIgnored var recordingExpiryTasks: [Int: Task<Void, Never>] = [:]
+    @ObservationIgnored var pendingUploadProgressIDs: [String] = []
+    @ObservationIgnored var uploadFileProgressID: [String: String] = [:]
     @ObservationIgnored public weak var activeMessagesStore: MessagesStore?
     /// Kept after the chat closes so the profile can estimate the export size.
     @ObservationIgnored public weak var lastMessagesStore: MessagesStore?
@@ -86,6 +91,7 @@ public final class BloomManager {
             isConnected = connected
             if !connected {
                 clearTyping()
+                clearRecording()
             }
 
             if connected, !wasConnected {
@@ -101,6 +107,8 @@ public final class BloomManager {
         backend.onMessagesDeleted = { [weak self] event in self?.handleMessagesDeleted(event) }
         backend.onTypingUpdate = { [weak self] event in self?.handleTypingUpdate(event) }
         backend.onLinkPreviewUpdate = { [weak self] state in self?.handleLinkPreviewUpdate(state) }
+        backend.onRecordingUpdate = { [weak self] event in self?.handleRecordingUpdate(event) }
+        backend.onMediaProgress = { [weak self] event in self?.handleMediaProgress(event) }
 
         observePushTokenChanges()
 
@@ -178,6 +186,7 @@ public final class BloomManager {
         hasLoadedChats = false
         hasChatListError = false
         clearTyping()
+        clearRecording()
         isSyncingChats = true
         backend.onChatsUpdate = { [weak self] data in
             self?.parseAndSetChats(data)
@@ -192,6 +201,7 @@ public final class BloomManager {
         backend.onChatsUpdate = nil
         isConnected = false
         clearTyping()
+        clearRecording()
         linkPreviewStates = [:]
     }
 

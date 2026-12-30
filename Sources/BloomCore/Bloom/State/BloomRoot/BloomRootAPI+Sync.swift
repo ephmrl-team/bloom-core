@@ -34,6 +34,8 @@ extension BloomRootAPI {
         registerMessagesDeletedUpdates(generation: generation)
         registerTypingUpdates(generation: generation)
         registerLinkPreviewUpdates(generation: generation)
+        registerRecordingUpdates(generation: generation)
+        registerMediaProgress(generation: generation)
         client.startChatsSync()
         refreshConnection(generation: generation)
         refreshChats(generation: generation)
@@ -72,6 +74,24 @@ extension BloomRootAPI {
         }
         linkPreviewObserver = previews
         client.registerLinkPreviewListener(previews)
+    }
+
+    private func registerRecordingUpdates(generation: Int) {
+        let recording = BloomRootRecordingObserver(queue: eventQueue) { [weak self] event in
+            guard let self, syncGeneration == generation else { return }
+            onRecordingUpdate?(event)
+        }
+        recordingObserver = recording
+        client.registerRecordingListener(recording)
+    }
+
+    private func registerMediaProgress(generation: Int) {
+        let progress = BloomRootMediaProgressObserver(queue: eventQueue) { [weak self] event in
+            guard let self, syncGeneration == generation else { return }
+            onMediaProgress?(event)
+        }
+        mediaProgressObserver = progress
+        client.registerProgressListener(progress)
     }
 
     private func registerConnectionUpdates(generation: Int) {
@@ -119,6 +139,10 @@ extension BloomRootAPI {
         typingObserver = nil
         client.unregisterLinkPreviewListener()
         linkPreviewObserver = nil
+        client.unregisterRecordingListener()
+        recordingObserver = nil
+        client.unregisterProgressListener()
+        mediaProgressObserver = nil
         client.unregisterConnectionListener()
         connectionObserver = nil
         cachedConnected = false

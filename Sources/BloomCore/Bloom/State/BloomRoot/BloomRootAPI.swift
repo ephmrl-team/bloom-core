@@ -12,6 +12,8 @@ final class BloomRootAPI: BloomAPI {
     var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
     var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)?
+    var onRecordingUpdate: (@MainActor (RecordingUpdateEvent) -> Void)?
+    var onMediaProgress: (@MainActor (MediaProgressEvent) -> Void)?
 
     let client: BloomRootClient
     let eventQueue = BloomRootEventQueue()
@@ -31,6 +33,8 @@ final class BloomRootAPI: BloomAPI {
     var messagesDeletedObserver: BloomRootMessagesDeletedObserver?
     var typingObserver: BloomRootTypingObserver?
     var linkPreviewObserver: BloomRootLinkPreviewObserver?
+    var recordingObserver: BloomRootRecordingObserver?
+    var mediaProgressObserver: BloomRootMediaProgressObserver?
 
     var isConnected: Bool {
         cachedConnected
@@ -121,6 +125,14 @@ final class BloomRootAPI: BloomAPI {
 
     func stopTyping(chatID: Int) async throws {
         try await client.stopTyping(chatID: chatID)
+    }
+
+    func startRecording(chatID: Int) async throws {
+        try await client.startRecording(chatID: chatID)
+    }
+
+    func stopRecording(chatID: Int) async throws {
+        try await client.stopRecording(chatID: chatID)
     }
 
     func searchUsers(query: String) async throws -> [User] {

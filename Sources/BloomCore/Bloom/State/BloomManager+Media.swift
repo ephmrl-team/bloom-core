@@ -3,7 +3,18 @@ import OSLog
 
 @MainActor
 public extension BloomManager {
-    func uploadMedia(_ input: MediaUploadInput) async -> MediaAttachment? {
+    func uploadMedia(_ input: MediaUploadInput, progressID: String? = nil) async -> MediaAttachment? {
+        if let progressID {
+            pendingUploadProgressIDs.append(progressID)
+            mediaUploadProgress[progressID] = 0
+        }
+        defer {
+            if let progressID {
+                pendingUploadProgressIDs.removeAll { $0 == progressID }
+                uploadFileProgressID = uploadFileProgressID.filter { $0.value != progressID }
+                mediaUploadProgress.removeValue(forKey: progressID)
+            }
+        }
         do {
             return try await backend.uploadMedia(input)
         } catch {

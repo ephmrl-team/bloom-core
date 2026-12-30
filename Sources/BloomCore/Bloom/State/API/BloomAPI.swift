@@ -15,6 +15,8 @@ public protocol BloomAPI: AnyObject {
     var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)? { get set }
     var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)? { get set }
     var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)? { get set }
+    var onRecordingUpdate: (@MainActor (RecordingUpdateEvent) -> Void)? { get set }
+    var onMediaProgress: (@MainActor (MediaProgressEvent) -> Void)? { get set }
     var isConnected: Bool { get }
     func bloomRootMemory() async -> BloomRootMemory
     func bloomRootLogURL() -> URL?
@@ -62,6 +64,8 @@ public protocol BloomAPI: AnyObject {
     func closeChat(chatID: Int) async throws
     func startTyping(chatID: Int) async throws
     func stopTyping(chatID: Int) async throws
+    func startRecording(chatID: Int) async throws
+    func stopRecording(chatID: Int) async throws
     func updateLinkPreview(chatID: Int, text: String) async throws -> LinkPreviewState
     func getLinkPreview(chatID: Int) async throws -> LinkPreviewState
     func cancelLinkPreview(chatID: Int) async throws -> LinkPreviewState
@@ -120,4 +124,8 @@ public extension BloomAPI {
     }
 
     func reconnectWebSocket() async {}
+
+    func startRecording(chatID _: Int) async throws {}
+
+    func stopRecording(chatID _: Int) async throws {}
 }
