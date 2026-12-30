@@ -22,6 +22,7 @@ public final class MessagesStore {
     public var rowsStructureChanged = false
     public var rowsTypingMorph = false
     @ObservationIgnored var rowIndexByRenderID: [UUID: Int] = [:]
+    @ObservationIgnored var pendingReplyPreviews: [Int: Set<UUID>] = [:]
     @ObservationIgnored var dataIndexByID: [Int: Int] = [:]
     @ObservationIgnored var clientIndexByID: [String: Int] = [:]
     @ObservationIgnored var lastIncomingID = 0

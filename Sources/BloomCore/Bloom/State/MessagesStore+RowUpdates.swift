@@ -28,6 +28,7 @@ public extension MessagesStore {
     }
 
     func appendRootUpdate(for item: MessageItem, to updates: inout [MessageRow.Update]) {
+        appendBackfillReplyPreviews(forTargetIDs: [item.id], to: &updates)
         guard item.replyToID != nil,
               let root = message(withID: item.threadID),
               root.threadRootID == nil,

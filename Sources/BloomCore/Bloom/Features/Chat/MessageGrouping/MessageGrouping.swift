@@ -35,12 +35,17 @@ public enum MessageGrouping {
     }
 
     /// Prepends an older page without regrouping the whole history.
-    public static func prepend(_ items: [MessageItem], to rows: inout [MessageRow], calendar: Calendar = .current) {
-        guard !items.isEmpty else { return }
+    @discardableResult
+    public static func prepend(
+        _ items: [MessageItem],
+        to rows: inout [MessageRow],
+        calendar: Calendar = .current
+    ) -> Int {
+        guard !items.isEmpty else { return 0 }
         var newRows = Self.rows(from: items, calendar: calendar)
         guard !rows.isEmpty else {
             rows = newRows
-            return
+            return newRows.count
         }
         guard let lastNew = newRows.last,
               case let .message(lastItem, _, _) = lastNew,
@@ -48,7 +53,7 @@ public enum MessageGrouping {
               case let .message(firstItem, _, _) = rows[firstIndex]
         else {
             rows.insert(contentsOf: newRows, at: 0)
-            return
+            return newRows.count
         }
         mergePrepended(
             &newRows,
@@ -61,6 +66,7 @@ public enum MessageGrouping {
             )
         )
         rows.insert(contentsOf: newRows, at: 0)
+        return newRows.count
     }
 
     private struct PrependBoundary {

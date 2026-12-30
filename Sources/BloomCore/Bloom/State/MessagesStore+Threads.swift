@@ -28,7 +28,8 @@ public extension MessagesStore {
             }
             var path = Set<Int>()
             guard let root = threadRoot(of: item.id, byID: byID, roots: &roots, path: &path),
-                  root != item.id
+                  root != item.id,
+                  root != item.threadRootID
             else { continue }
             let updated = item.withThreadRootID(root)
             data[index] = updated
@@ -49,17 +50,17 @@ public extension MessagesStore {
         while path.insert(current.id).inserted {
             guard let nextID = current.replyToID, nextID != current.id else {
                 let root = current.threadRootID ?? current.id
-                return root == item.id ? item : item.withThreadRootID(root)
+                return root == item.id || root == item.threadRootID ? item : item.withThreadRootID(root)
             }
             let parent = nextID == item.id ? item : message(withID: nextID)
             guard let parent else {
                 let root = current.threadRootID ?? nextID
-                return root == item.id ? item : item.withThreadRootID(root)
+                return root == item.id || root == item.threadRootID ? item : item.withThreadRootID(root)
             }
             current = parent
         }
         let root = current.threadRootID ?? current.id
-        return root == item.id ? item : item.withThreadRootID(root)
+        return root == item.id || root == item.threadRootID ? item : item.withThreadRootID(root)
     }
 
     /// Follows `reply_to` up to the first loaded root; memoized and cycle-guarded.

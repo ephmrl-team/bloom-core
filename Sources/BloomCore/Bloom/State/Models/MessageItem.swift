@@ -19,17 +19,11 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
     public let isOnlyEmojis: Bool
     public let isSingleEmoji: Bool
     public let emojiSize: CGFloat
-    /// When the other side read this message; nil until the server reports it.
     public let seenAt: Date?
-    /// A local placeholder bubble for the peer's typing state, never persisted.
     public let isTyping: Bool
-    /// The message this one answers, as the server reports it.
     public let replyToID: Int?
-    /// The quoted text, kept locally so the quote renders before the parent is loaded.
     public let replyPreview: String?
-    /// The root of the flat thread this message belongs to; nil for a root itself.
     public let threadRootID: Int?
-    /// How many replies the server says the whole thread has, including ones not loaded here.
     public let threadReplyCount: Int?
 
     /// The id that identifies the thread in the UI: the root for a reply, the message itself for a root.
@@ -72,6 +66,26 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
             replyToID: replyToID,
             replyPreview: replyPreview,
             threadRootID: root,
+            threadReplyCount: threadReplyCount,
+            attachments: attachments,
+            preview: preview
+        )
+    }
+
+    public func withReplyMetadata(replyToID: Int?, replyPreview: String?) -> MessageItem {
+        MessageItem(
+            id: id,
+            clientMessageId: clientMessageId,
+            content: content,
+            date: date,
+            sentAt: sentAt,
+            me: me,
+            renderID: renderID,
+            seenAt: seenAt,
+            isTyping: isTyping,
+            replyToID: replyToID,
+            replyPreview: replyPreview,
+            threadRootID: threadRootID,
             threadReplyCount: threadReplyCount,
             attachments: attachments,
             preview: preview
@@ -122,9 +136,9 @@ public nonisolated struct MessageItem: Identifiable, Hashable, Sendable {
     }
 }
 
-extension MessageItem {
+public extension MessageItem {
     /// `fallback` keeps the locally quoted text when the server echo omits `reply_to`.
-    public init(
+    init(
         _ message: DecryptedMessageWithReply,
         currentUserID: String,
         renderID: UUID = UUID(),
@@ -133,13 +147,8 @@ extension MessageItem {
         fallbackThreadRootID: Int? = nil
     ) {
         let replyToID = Self.validID(message.replyTo?.id) ?? fallbackReplyToID
-        let preview = (message.replyTo?.content.isEmpty == false ? message.replyTo?.content : nil)
-            ?? fallbackReplyPreview
-        let explicitRoot = Self.validID(message.threadRootId)
-            ?? Self.validID(message.replyTo?.threadRootId)
-        let root = explicitRoot
-            ?? fallbackThreadRootID
-            ?? Self.validID(message.replyTo?.id)
+        let preview = Self.resolvedReplyPreview(message, fallback: fallbackReplyPreview)
+        let root = Self.resolvedThreadRootID(message, fallback: fallbackThreadRootID)
         self.init(
             id: message.id,
             clientMessageId: message.clientMessageId,
@@ -163,7 +172,7 @@ extension MessageItem {
 
     /// Merges a server copy into the row already on screen. The server wins where it has a
     /// value, but an omitted reply, root, client id or seen date never erases what we know.
-    public func merging(
+    func merging(
         _ message: DecryptedMessageWithReply,
         currentUserID: String,
         fallback: MessageItem? = nil
@@ -212,7 +221,7 @@ extension MessageItem {
         )
     }
 
-    private static func validID(_ id: Int?) -> Int? {
+    internal static func validID(_ id: Int?) -> Int? {
         guard let id, id > 0 else { return nil }
         return id
     }

@@ -38,7 +38,7 @@ public extension MessagesStore {
     }
 
     private func appendTracked(_ item: MessageItem) -> MessageItem {
-        let resolved = resolveThreadRoot(for: item)
+        let resolved = normalizeReplyMetadata(for: resolveThreadRoot(for: item))
         data.append(resolved)
         dataIndexByID[resolved.id] = data.count - 1
         noteClientID(resolved, at: data.count - 1)
@@ -53,18 +53,54 @@ public extension MessagesStore {
         guard !items.isEmpty else { return }
         let oldCount = rows.count
         let oldFirstMessageID = rows.first(where: { !$0.isDay })?.id
+        let insertedCount = items.count
         data.prepend(contentsOf: items)
-        let changed = resolveThreadRootsInPlace()
-        guard changed.isSubset(of: Set(items.map(\.renderID))) else {
-            rebuildRows()
-            return
+        dataIndexByID = dataIndexByID.mapValues { $0 + insertedCount }
+        clientIndexByID = clientIndexByID.mapValues { $0 + insertedCount }
+        for (index, item) in items.enumerated() {
+            dataIndexByID[item.id] = index
+            noteClientID(item, at: index)
         }
-        let resolvedItems = Array(data.prefix(items.count))
-        rebuildIndexes()
-        MessageGrouping.prepend(resolvedItems, to: &rows)
-        rebuildRowIndex()
+        if lastIncomingID == 0 {
+            lastIncomingID = items.last(where: { !$0.me && $0.id > 0 })?.id ?? 0
+        }
+        for index in 0 ..< insertedCount {
+            let item = data[index]
+            let resolved = normalizeReplyMetadata(for: resolveThreadRoot(for: item))
+            if resolved != item {
+                data[index] = resolved
+            }
+        }
+        let resolvedItems = Array(data.prefix(insertedCount))
+        let newRenderIDs = Set(resolvedItems.map(\.renderID))
+        let newReplyIDs = Set(resolvedItems.filter { $0.replyToID != nil }.map(\.id))
+        if !newReplyIDs.isEmpty {
+            let oldNeedsResolution = data.indices.dropFirst(insertedCount).contains { index in
+                let item = data[index]
+                guard item.id > 0, item.replyToID != nil else { return false }
+                guard let rootID = item.threadRootID else { return true }
+                return newReplyIDs.contains(rootID)
+            }
+            if oldNeedsResolution {
+                let changed = resolveThreadRootsInPlace()
+                guard changed.isSubset(of: newRenderIDs) else {
+                    rebuildRows()
+                    return
+                }
+            }
+        }
+        let insertedRowCount = MessageGrouping.prepend(resolvedItems, to: &rows)
+        let shift = rows.count - oldCount
+        if shift != 0 {
+            rowIndexByRenderID = rowIndexByRenderID.mapValues { $0 + shift }
+        }
+        for index in 0 ..< insertedRowCount {
+            if case let .message(item, _, _) = rows[index] {
+                rowIndexByRenderID[item.renderID] = index
+            }
+        }
         var updates = prependUpdates(oldCount: oldCount, oldFirstMessageID: oldFirstMessageID)
-        for item in resolvedItems where item.replyToID != nil {
+        for item in resolvedItems {
             appendRootUpdate(for: item, to: &updates)
         }
         publish(updates: updates, structureChanged: true)
@@ -85,44 +121,8 @@ public extension MessagesStore {
         rebuildRows()
     }
 
-    func replaceItem(at index: Int, with item: MessageItem) {
-        let old = data[index]
-        data[index] = item
-        updateIndexesForReplace(old: old, new: item, at: index)
-        // shortcut: pending→confirmed keeps the day and author, so its group edges do not move.
-        guard old.me == item.me,
-              old.replyToID == item.replyToID, old.threadRootID == item.threadRootID,
-              old.replyToID == nil || old.threadRootID != nil,
-              old.renderID == item.renderID,
-              Calendar.current.isDate(old.sentAt, inSameDayAs: item.sentAt),
-              let rowIndex = rowIndexByRenderID[old.renderID],
-              case let .message(_, isGroupStart, isGroupEnd) = rows[rowIndex]
-        else {
-            rebuildRows()
-            return
-        }
-        rows[rowIndex] = .message(item: item, isGroupStart: isGroupStart, isGroupEnd: isGroupEnd)
-        publishReplacedRow(at: rowIndex, morphing: old.isTyping && !item.isTyping)
-    }
-
-    private func publishReplacedRow(at rowIndex: Int, morphing: Bool) {
-        guard morphing else {
-            publish(updates: [rowUpdate(at: rowIndex)], typingMorph: false)
-            return
-        }
-        guard rowIndex == rows.count - 1 else {
-            rebuildRows()
-            return
-        }
-        var updates: [MessageRow.Update] = []
-        if let previous = MessageGrouping.regroupTail(&rows) {
-            updates.append(rowUpdate(at: previous))
-        }
-        updates.append(rowUpdate(at: rowIndex))
-        publish(updates: updates, typingMorph: true)
-    }
-
     func rebuildRows() {
+        normalizeAllReplyMetadata()
         resolveThreadRootsInPlace()
         rows = MessageGrouping.rows(from: data)
         rebuildRowIndex()
