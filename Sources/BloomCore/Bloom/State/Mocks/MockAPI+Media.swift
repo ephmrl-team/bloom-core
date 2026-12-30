@@ -9,13 +9,21 @@
     @MainActor
     public extension MockAPI {
         func uploadMedia(_ input: MediaUploadInput) async throws -> MediaAttachment {
-            try await Task.sleep(for: .milliseconds(150))
             try failIfNeeded()
             guard !input.path.isEmpty else { throw BloomAPIError.missingPayload }
 
             let id = featureState.nextMediaID
             featureState.nextMediaID += 1
             let attachment = makeAttachment(id: id, input: input)
+            for step in 1 ... 10 {
+                try await Task.sleep(for: .milliseconds(90))
+                onMediaProgress?(MediaProgressEvent(
+                    type: MediaProgressEvent.uploadType,
+                    fileID: attachment.id,
+                    received: Int64(step * 10),
+                    total: 100
+                ))
+            }
             featureState.mediaFiles[id] = MediaFile(
                 id: id,
                 key: nil,

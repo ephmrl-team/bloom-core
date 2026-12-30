@@ -220,13 +220,15 @@
         ) -> MockChat {
             let recipient = people[index % people.count]
             let date = Date().addingTimeInterval(-TimeInterval(index + 1) * 60)
+            let isVoice = index == 1
             let lastMessage = DecryptedMessageWithReply(
                 message: DecryptedMessage(
                     id: index + 1,
-                    content: "Mock message #\(index + 1)",
+                    content: isVoice ? "" : "Mock message #\(index + 1)",
                     authorId: recipient.id,
                     timestamp: Int64(date.timeIntervalSince1970 * 1000),
-                    createdAt: date
+                    createdAt: date,
+                    attachments: isVoice ? [MockData.voicePreviewAttachment()] : []
                 )
             )
             return MockChat(

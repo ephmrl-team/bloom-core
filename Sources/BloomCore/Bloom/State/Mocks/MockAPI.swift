@@ -16,6 +16,8 @@
         public var onMessagesDeleted: (@MainActor (MessageDeletedEvent) -> Void)?
         public var onTypingUpdate: (@MainActor (TypingUpdateEvent) -> Void)?
         public var onLinkPreviewUpdate: (@MainActor (LinkPreviewState) -> Void)?
+        public var onRecordingUpdate: (@MainActor (RecordingUpdateEvent) -> Void)?
+        public var onMediaProgress: (@MainActor (MediaProgressEvent) -> Void)?
 
         public var isConnected: Bool {
             scenario != .error
@@ -26,6 +28,7 @@
         var recoveryKey: String?
         var phrase = MockData.mnemonic
         private var syncTask: Task<Void, Never>?
+        private var voiceStatusTask: Task<Void, Never>?
         var messagesByChat: [Int: [DecryptedMessageWithReply]] = [:]
         var chatState = MockChatState()
         var featureState = MockFeatureState()
@@ -127,6 +130,10 @@
 
         public func stopTyping(chatID _: Int) async throws {}
 
+        public func startRecording(chatID _: Int) async throws {}
+
+        public func stopRecording(chatID _: Int) async throws {}
+
         public func searchUsers(query: String) async throws -> [User] {
             try await Task.sleep(for: latency)
             try failIfNeeded()
@@ -221,11 +228,40 @@
                 guard !Task.isCancelled, let data = chatState.encodedChats() else { return }
                 onChatsUpdate?(data)
             }
+            if ProcessInfo.processInfo.arguments.contains("-MockVoiceStatus") {
+                startVoiceStatusSimulation()
+            }
+        }
+
+        private func startVoiceStatusSimulation() {
+            voiceStatusTask?.cancel()
+            voiceStatusTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    guard let self else { return }
+                    for (chatID, userID) in [(1, "user_1"), (2, "user_2"), (4, "user_4")] {
+                        onRecordingUpdate?(RecordingUpdateEvent(
+                            type: "recording.update",
+                            chatId: chatID,
+                            userId: userID,
+                            isRecording: true
+                        ))
+                    }
+                    onTypingUpdate?(TypingUpdateEvent(
+                        type: "typing.update",
+                        chatId: 3,
+                        userId: "user_3",
+                        isTyping: true
+                    ))
+                    try? await Task.sleep(for: .seconds(2))
+                }
+            }
         }
 
         public func stopSync() {
             syncTask?.cancel()
             syncTask = nil
+            voiceStatusTask?.cancel()
+            voiceStatusTask = nil
             onConnectionUpdate?(false)
         }
 
