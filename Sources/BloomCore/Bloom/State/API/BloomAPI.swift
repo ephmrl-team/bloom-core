@@ -7,7 +7,7 @@ import Foundation
 
 @MainActor
 public protocol BloomAPI: AnyObject {
-    var onChatsUpdate: (@MainActor (Data) -> Void)? { get set }
+    var onChatsUpdate: (@MainActor ([ChatResponse]) -> Void)? { get set }
     var onUserUpdate: (@MainActor (User) -> Void)? { get set }
     var onConnectionUpdate: (@MainActor (Bool) -> Void)? { get set }
     var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)? { get set }
@@ -22,9 +22,9 @@ public protocol BloomAPI: AnyObject {
     func bloomRootLogURL() -> URL?
 
     func initialize() async throws
-    func restoreSession() async throws -> Data?
-    func register() async throws -> (recoveryPhrase: String?, userJSON: Data)
-    func login(recoveryKey: String) async throws -> Data
+    func restoreSession() async throws -> User?
+    func register() async throws -> (recoveryPhrase: String?, user: User)
+    func login(recoveryKey: String) async throws -> User
     func rotateRecoveryKey() async throws -> String
     func messages(chatID: Int, beforeID: Int, sourceType: String) async throws -> [DecryptedMessageWithReply]
     func syncMessages(chatID: Int, afterID: Int) async throws -> [DecryptedMessageWithReply]

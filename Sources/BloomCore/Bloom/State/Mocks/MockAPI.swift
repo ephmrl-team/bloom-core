@@ -8,7 +8,7 @@
 
     @MainActor
     public final class MockAPI: BloomAPI {
-        public var onChatsUpdate: (@MainActor (Data) -> Void)?
+        public var onChatsUpdate: (@MainActor ([ChatResponse]) -> Void)?
         public var onUserUpdate: (@MainActor (User) -> Void)?
         public var onConnectionUpdate: (@MainActor (Bool) -> Void)?
         public var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)?
@@ -39,24 +39,6 @@
 
         public init() {}
         public func initialize() async throws {}
-        public func restoreSession() async throws -> Data? {
-            nil
-        }
-
-        public func register() async throws -> (recoveryPhrase: String?, userJSON: Data) {
-            try await Task.sleep(for: latency)
-            try failIfNeeded()
-            setRecoveryPhrase(MockData.mnemonic)
-            return try (phrase, MockData.encoded(MockData.me))
-        }
-
-        public func login(recoveryKey: String) async throws -> Data {
-            try await Task.sleep(for: latency)
-            try failIfNeeded()
-            setRecoveryPhrase(recoveryKey)
-            return try MockData.encoded(MockData.me)
-        }
-
         public func messages(
             chatID: Int, beforeID: Int, sourceType _: String
         ) async throws -> [DecryptedMessageWithReply] {
@@ -186,47 +168,27 @@
             try await Task.sleep(for: latency)
             try failIfNeeded()
             chatState.setMuted(chatID, isMuted)
-            if let data = chatState.encodedChats() {
-                onChatsUpdate?(data)
-            }
+            onChatsUpdate?(chatState.chats())
         }
 
         public func setChatPinned(chatID: Int, isPinned: Bool) async throws {
             try await Task.sleep(for: latency)
             try failIfNeeded()
             chatState.setPinned(chatID, isPinned)
-            if let data = chatState.encodedChats() {
-                onChatsUpdate?(data)
-            }
-        }
-
-        public func savedRecoveryKey() -> String? {
-            recoveryKey
-        }
-
-        public func clearRecoveryKey() {
-            setRecoveryPhrase(nil)
-        }
-
-        public func clearCredentials() {
-            setRecoveryPhrase(nil)
+            onChatsUpdate?(chatState.chats())
         }
 
         public func registerPushToken(token: String, environment: String) async throws {}
 
         public func unregisterPushToken(token: String) async throws {}
 
-        public func recoveryPhrase() -> String? {
-            phrase
-        }
-
         public func startSync() {
             syncTask?.cancel()
             onConnectionUpdate?(isConnected)
             syncTask = Task { @MainActor in
                 try? await Task.sleep(for: latency)
-                guard !Task.isCancelled, let data = chatState.encodedChats() else { return }
-                onChatsUpdate?(data)
+                guard !Task.isCancelled else { return }
+                onChatsUpdate?(chatState.chats())
             }
             if ProcessInfo.processInfo.arguments.contains("-MockVoiceStatus") {
                 startVoiceStatusSimulation()

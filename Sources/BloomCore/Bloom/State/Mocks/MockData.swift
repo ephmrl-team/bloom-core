@@ -71,43 +71,44 @@
             makeUser(id: "user_12", username: "vera", displayName: "Vera Kim"),
         ]
 
-        public static func encodedChats(
+        public static func chats(
             mutedChatIDs: Set<Int> = [],
             pinnedChatIDs: Set<Int> = [],
             pinnedAt: [Int: Date] = [:],
             deletedChatIDs: Set<Int> = []
-        ) throws -> Data {
+        ) -> [ChatResponse] {
             let count: Int = switch MockScenario.current {
             case .empty: 0
             case .normal, .error: people.count
             case .large: 40
             }
-            let chats = (0 ..< count).filter { !deletedChatIDs.contains($0 + 1) }.map {
-                makeChat(
+            return (0 ..< count).filter { !deletedChatIDs.contains($0 + 1) }.map {
+                let chat = makeChat(
                     index: $0,
                     isMuted: mutedChatIDs.contains($0 + 1),
                     isPinned: pinnedChatIDs.contains($0 + 1),
                     pinnedAt: pinnedAt[$0 + 1]
                 )
+                return ChatResponse(
+                    rawChat: RawChat(
+                        id: chat.id,
+                        members: nil,
+                        handshake: nil,
+                        title: chat.title,
+                        type: chat.type,
+                        createdAt: chat.createdAt,
+                        online: nil,
+                        lastSeenAt: nil,
+                        isMuted: chat.isMuted,
+                        isPinned: chat.isPinned,
+                        pinnedAt: chat.pinnedAt
+                    ),
+                    me: chat.me,
+                    recipient: chat.recipient,
+                    lastMessage: chat.lastMessage,
+                    chatFingerprint: chat.chatFingerprint
+                )
             }
-            let data = try encoder().encode(chats)
-            assert(
-                (try? BloomRootJSON.makeDecoder().decode([ChatResponse].self, from: data))?.count == chats.count,
-                "Mock chat payload no longer matches the ChatResponse contract"
-            )
-            return data
-        }
-
-        public static func encoded(_ user: User) throws -> Data {
-            try encoder().encode(user)
-        }
-
-        public static func encoded(_ users: [User]) throws -> Data {
-            try encoder().encode(users)
-        }
-
-        public static func encoded(_ chat: MockChat) throws -> Data {
-            try encoder().encode(chat)
         }
 
         public static func chat(with user: User) -> MockChat {
@@ -123,14 +124,6 @@
                 isPinned: false,
                 pinnedAt: nil
             )
-        }
-
-        public static func encoded(_ messages: [DecryptedMessageWithReply]) throws -> Data {
-            try encoder().encode(messages)
-        }
-
-        public static func encoded(_ message: DecryptedMessageWithReply) throws -> Data {
-            try encoder().encode(message)
         }
 
         public static func messages(forChatID chatID: Int) -> [DecryptedMessageWithReply] {
@@ -187,10 +180,6 @@
                 result[index].message.thread = thread
             }
             return result
-        }
-
-        private static func encoder() -> JSONEncoder {
-            BloomRootJSON.makeEncoder()
         }
 
         private static func makeUser(

@@ -4,7 +4,7 @@ import OSLog
 
 @MainActor
 final class BloomRootAPI: BloomAPI {
-    var onChatsUpdate: (@MainActor (Data) -> Void)?
+    var onChatsUpdate: (@MainActor ([ChatResponse]) -> Void)?
     var onUserUpdate: (@MainActor (User) -> Void)?
     var onConnectionUpdate: (@MainActor (Bool) -> Void)?
     var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)?
@@ -66,29 +66,29 @@ final class BloomRootAPI: BloomAPI {
         try await client.initialize()
     }
 
-    func restoreSession() async throws -> Data? {
-        try await client.restoreSession().userJSON
+    func restoreSession() async throws -> User? {
+        try await client.restoreSession().user
     }
 
-    func register() async throws -> (recoveryPhrase: String?, userJSON: Data) {
+    func register() async throws -> (recoveryPhrase: String?, user: User) {
         let result = try await client.register()
-        guard let userJSON = result.userJSON else {
+        guard let user = result.user else {
             throw BloomAPIError.missingPayload
         }
 
         saveRecoveryKey(result.rawRecoveryKey)
-        return (try? MnemonicPhrase.phrase(fromRawKey: result.rawRecoveryKey), userJSON)
+        return (try? MnemonicPhrase.phrase(fromRawKey: result.rawRecoveryKey), user)
     }
 
-    func login(recoveryKey: String) async throws -> Data {
+    func login(recoveryKey: String) async throws -> User {
         let rawKey = try MnemonicPhrase.rawKey(from: recoveryKey)
         let result = try await client.login(rawRecoveryKey: rawKey)
-        guard let userJSON = result.userJSON else {
+        guard let user = result.user else {
             throw BloomAPIError.missingPayload
         }
 
         saveRecoveryKey(rawKey)
-        return userJSON
+        return user
     }
 
     func rotateRecoveryKey() async throws -> String {

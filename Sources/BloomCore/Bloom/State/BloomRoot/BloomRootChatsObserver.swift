@@ -3,10 +3,10 @@ import Foundation
 import OSLog
 
 final class BloomRootChatsObserver: NSObject, MobileChatsListenerProtocol, @unchecked Sendable {
-    private let onUpdate: @MainActor @Sendable (Data) -> Void
+    private let onUpdate: @MainActor @Sendable ([ChatResponse]) -> Void
     private let queue: BloomRootEventQueue
 
-    init(queue: BloomRootEventQueue, onUpdate: @escaping @MainActor @Sendable (Data) -> Void) {
+    init(queue: BloomRootEventQueue, onUpdate: @escaping @MainActor @Sendable ([ChatResponse]) -> Void) {
         self.queue = queue
         self.onUpdate = onUpdate
     }
@@ -18,8 +18,7 @@ final class BloomRootChatsObserver: NSObject, MobileChatsListenerProtocol, @unch
         queue.enqueue {
             do {
                 let chats = try BloomRootProtoDecoder.decodeChatList(chatsProto)
-                let data = try BloomRootJSON.makeEncoder().encode(chats)
-                await MainActor.run { update(data) }
+                await MainActor.run { update(chats) }
             } catch {
                 Logger.bloom.error("chats listener decode failed: \(error, privacy: .private)")
             }

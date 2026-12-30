@@ -85,9 +85,7 @@
 
             chatState.deletedChatIDs.insert(chatID)
             messagesByChat.removeValue(forKey: chatID)
-            if let data = chatState.encodedChats() {
-                onChatsUpdate?(data)
-            }
+            onChatsUpdate?(chatState.chats())
             return ChatDeletedEvent(chatId: chatID, forEveryone: forEveryone)
         }
 

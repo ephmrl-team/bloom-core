@@ -51,6 +51,38 @@ enum Fixtures {
         try JSONEncoder.bloomEncoder.encode(message)
     }
 
+    static func chat(
+        id: Int,
+        me: User = Fixtures.user(),
+        recipient: User? = Fixtures.user("user_1", name: "Ann"),
+        lastMessage: DecryptedMessageWithReply? = nil,
+        chatFingerprint: String? = nil
+    ) -> ChatResponse {
+        ChatResponse(
+            rawChat: RawChat(
+                id: id,
+                members: nil,
+                handshake: nil,
+                title: nil,
+                type: "direct",
+                createdAt: Date(timeIntervalSince1970: 1_700_000_000),
+                online: nil,
+                lastSeenAt: nil,
+                isMuted: nil,
+                isPinned: nil,
+                pinnedAt: nil
+            ),
+            me: me,
+            recipient: recipient,
+            lastMessage: lastMessage,
+            chatFingerprint: chatFingerprint
+        )
+    }
+
+    static func chats(_ ids: [Int]) -> [ChatResponse] {
+        ids.map { chat(id: $0) }
+    }
+
     /// Chat JSON in the shape the backend sends: `me` and `recipient` are
     /// base64 encoded user objects.
     static func chatJSON(

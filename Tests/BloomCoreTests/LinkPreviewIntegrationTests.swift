@@ -139,7 +139,7 @@ struct LinkPreviewIntegrationTests {
     @Test("Manager keeps listener preview state and clears it on logout")
     func managerTracksPreviewState() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
         _ = await manager.loginUser(recoveryKey: "key")
         let state = LinkPreviewState(chatId: 3, url: "https://example.com", status: .fetching)

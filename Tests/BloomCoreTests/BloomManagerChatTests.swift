@@ -12,43 +12,14 @@ struct BloomManagerChatTests {
     @Test("Replaces the chat list from a backend update")
     func appliesChatUpdates() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
         _ = await manager.loginUser(recoveryKey: "key")
 
-        try api.onChatsUpdate?(Fixtures.chatsJSON([7, 8]))
+        api.onChatsUpdate?(Fixtures.chats([7, 8]))
 
         #expect(await eventually { Set(manager.conversations.map(\.id)) == [7, 8] })
         #expect(manager.hasLoadedChats)
-    }
-
-    @Test("Keeps the previous chat list when an update is malformed")
-    func keepsChatsOnBrokenUpdate() async throws {
-        let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
-        let manager = BloomManager(backend: api)
-        _ = await manager.loginUser(recoveryKey: "key")
-        try api.onChatsUpdate?(Fixtures.chatsJSON([7]))
-        _ = await eventually { !manager.conversations.isEmpty }
-
-        api.onChatsUpdate?(Data("{\"id\":".utf8))
-
-        #expect(await eventually { manager.hasChatListError })
-        #expect(manager.conversations.map(\.id) == [7])
-    }
-
-    @Test("Clears the chat list error once a readable payload arrives")
-    func clearsChatListError() async throws {
-        let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
-        let manager = BloomManager(backend: api)
-        _ = await manager.loginUser(recoveryKey: "key")
-        api.onChatsUpdate?(Data("{\"id\":".utf8))
-        _ = await eventually { manager.hasChatListError }
-
-        try api.onChatsUpdate?(Fixtures.chatsJSON([7]))
-
-        #expect(await eventually { manager.hasChatListError == false && !manager.conversations.isEmpty })
     }
 
     @Test("Opens a chat once and keeps it pending until a message is sent")
@@ -69,10 +40,10 @@ struct BloomManagerChatTests {
     @Test("Reuses a chat that already exists")
     func reusesExistingChat() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
         _ = await manager.loginUser(recoveryKey: "key")
-        try api.onChatsUpdate?(Fixtures.chatsJSON([7]))
+        api.onChatsUpdate?(Fixtures.chats([7]))
         _ = await eventually { !manager.conversations.isEmpty }
 
         let id = await manager.openChat(with: Fixtures.user("user_1", name: "Ann"))
@@ -158,7 +129,7 @@ struct BloomManagerChatTests {
     @Test("Builds a message store bound to the current user")
     func makesMessagesStore() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
         _ = await manager.loginUser(recoveryKey: "key")
         api.messagesResult = .success([

@@ -9,14 +9,6 @@ extension BloomRootClient {
         }
     }
 
-    func getChatsData() async throws -> Data {
-        try await run { client, token in
-            let data = try client.getChats(token)
-            let chats = try BloomRootProtoDecoder.decodeChatList(data)
-            return try BloomRootJSON.makeEncoder().encode(chats)
-        }
-    }
-
     func getChats() async throws -> [ChatResponse] {
         try await run { client, token in
             let data = try client.getChats(token)

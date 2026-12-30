@@ -29,8 +29,8 @@
             pinnedAtByChatID[chatID] = isPinned ? .now : nil
         }
 
-        public func encodedChats() -> Data? {
-            try? MockData.encodedChats(
+        public func chats() -> [ChatResponse] {
+            MockData.chats(
                 mutedChatIDs: mutedChatIDs,
                 pinnedChatIDs: pinnedChatIDs,
                 pinnedAt: pinnedAtByChatID,

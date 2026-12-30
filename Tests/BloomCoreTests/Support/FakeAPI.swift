@@ -24,7 +24,7 @@ struct SentAttachmentMessage {
 
 @MainActor
 final class FakeAPI: BloomAPI {
-    var onChatsUpdate: (@MainActor (Data) -> Void)?
+    var onChatsUpdate: (@MainActor ([ChatResponse]) -> Void)?
     var onUserUpdate: (@MainActor (User) -> Void)?
     var onConnectionUpdate: (@MainActor (Bool) -> Void)?
     var onMessageUpdate: (@MainActor (DecryptedMessageWithReply) -> Void)?
@@ -40,10 +40,10 @@ final class FakeAPI: BloomAPI {
     var pauseInitialize = false
     var pinError: Error?
     var sendHandler: (@MainActor (String, String, Int) throws -> DecryptedMessageWithReply)?
-    var restoreData: Data?
+    var restoreUser: User?
     var restoreError: Error?
-    var registerResult: (recoveryPhrase: String?, userJSON: Data)?
-    var loginData: Data?
+    var registerResult: (recoveryPhrase: String?, user: User)?
+    var loginUser: User?
     var messagesResult: Result<[DecryptedMessageWithReply], Error>?
     var unsentMessages: [UnsentMessage] = []
     var messagesPages: [Result<[DecryptedMessageWithReply], Error>] = []
@@ -119,22 +119,22 @@ final class FakeAPI: BloomAPI {
         }
     }
 
-    func restoreSession() throws -> Data? {
+    func restoreSession() throws -> User? {
         if let restoreError {
             throw restoreError
         }
-        return restoreData
+        return restoreUser
     }
 
-    func register() async throws -> (recoveryPhrase: String?, userJSON: Data) {
+    func register() async throws -> (recoveryPhrase: String?, user: User) {
         guard let registerResult else { throw StubError() }
         return registerResult
     }
 
-    func login(recoveryKey: String) async throws -> Data {
+    func login(recoveryKey: String) async throws -> User {
         loginKeys.append(recoveryKey)
-        guard let loginData else { throw StubError() }
-        return loginData
+        guard let loginUser else { throw StubError() }
+        return loginUser
     }
 
     func messages(chatID: Int, beforeID: Int, sourceType: String) async throws -> [DecryptedMessageWithReply] {
@@ -213,7 +213,7 @@ final class FakeAPI: BloomAPI {
     func clearCredentials() {
         clearedCredentials = true
         savedKey = nil
-        restoreData = nil
+        restoreUser = nil
     }
 
     func clearRecoveryKey() {

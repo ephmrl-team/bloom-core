@@ -6,11 +6,7 @@ extension BloomRootClient {
         try await run { client, token in
             let result = try client.register(token)
             let user = try BloomRootProtoDecoder.decodeUser(result.userProto ?? Data())
-            let userJSON = try BloomRootJSON.makeEncoder().encode(user)
-            return RegisterResult(
-                userJSON: userJSON,
-                rawRecoveryKey: result.rawRecoveryKey
-            )
+            return RegisterResult(user: user, rawRecoveryKey: result.rawRecoveryKey)
         }
     }
 
@@ -18,8 +14,7 @@ extension BloomRootClient {
         try await run { client, token in
             let result = try client.login(token, rawRecoveryKey: rawRecoveryKey)
             let user = try BloomRootProtoDecoder.decodeUser(result.userProto ?? Data())
-            let userJSON = try BloomRootJSON.makeEncoder().encode(user)
-            return LoginResult(userJSON: userJSON)
+            return LoginResult(user: user)
         }
     }
 
@@ -34,14 +29,14 @@ extension BloomRootClient {
         try await run { client, _ in
             let result = try client.restoreSession()
             let user = try BloomRootProtoDecoder.decodeUser(result.userProto ?? Data())
-            let userJSON = try BloomRootJSON.makeEncoder().encode(user)
-            return LoginResult(userJSON: userJSON)
+            return LoginResult(user: user)
         }
     }
 
-    func updateCredentials(userJSON: Data) async throws {
+    func updateCredentials(user: User) async throws {
         try await run { client, _ in
-            try client.updateCredentialsUserJSON(userJSON)
+            let userProto = BloomRootProtoEncoder.user(user)
+            try client.updateCredentialsUser(userProto)
         }
     }
 

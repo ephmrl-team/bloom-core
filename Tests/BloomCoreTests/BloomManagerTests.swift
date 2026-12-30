@@ -33,7 +33,7 @@ struct BloomManagerTests {
     @Test("Restores a stored session")
     func restoresSession() async throws {
         let api = FakeAPI()
-        api.restoreData = try Fixtures.userJSON(Fixtures.user())
+        api.restoreUser = Fixtures.user()
         let manager = BloomManager(backend: api)
 
         #expect(await eventually { manager.hasRestoredSession })
@@ -53,21 +53,10 @@ struct BloomManagerTests {
         #expect(manager.currentUser == nil)
     }
 
-    @Test("Ignores a session payload it cannot decode")
-    func ignoresBrokenSession() async {
-        let api = FakeAPI()
-        api.restoreData = Data("{".utf8)
-        let manager = BloomManager(backend: api)
-
-        #expect(await eventually { manager.startup == .ready })
-        #expect(manager.hasRestoredSession == false)
-        #expect(manager.currentUser == nil)
-    }
-
     @Test("Logs in with the supplied recovery key")
     func logsInWithKey() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user("user_1", name: "Ann"))
+        api.loginUser = Fixtures.user("user_1", name: "Ann")
         let manager = BloomManager(backend: api)
 
         let user = await manager.loginUser(recoveryKey: "a b c")
@@ -82,7 +71,7 @@ struct BloomManagerTests {
     func logsInWithSavedKey() async throws {
         let api = FakeAPI()
         api.savedKey = "saved"
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
 
         _ = await manager.loginUser()
@@ -116,7 +105,7 @@ struct BloomManagerTests {
     @Test("Registers and exposes the recovery phrase")
     func registersUser() async throws {
         let api = FakeAPI()
-        api.registerResult = try (recoveryPhrase: "a b c", userJSON: Fixtures.userJSON(Fixtures.user()))
+        api.registerResult = (recoveryPhrase: "a b c", user: Fixtures.user())
         let manager = BloomManager(backend: api)
 
         let result = await manager.registerUser()
@@ -140,12 +129,12 @@ struct BloomManagerTests {
     @Test("Logs out and clears every trace of the session")
     func logoutClearsSession() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let trustStore = FingerprintTrustStore(storage: MemoryFingerprintTrustStorage())
         trustStore.markVerified(userID: "user_1", hex: "abc")
         let manager = BloomManager(backend: api, trustStore: trustStore)
         _ = await manager.loginUser(recoveryKey: "key")
-        try api.onChatsUpdate?(Fixtures.chatsJSON([1]))
+        api.onChatsUpdate?(Fixtures.chats([1]))
         await manager.logout()
         #expect(manager.currentUser == nil)
         #expect(manager.conversations.isEmpty)
@@ -199,7 +188,7 @@ struct BloomManagerTests {
     func loginWaitsForStartup() async throws {
         let api = FakeAPI()
         api.pauseInitialize = true
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
         #expect(await eventually { api.initializeCount == 1 })
 
@@ -237,7 +226,7 @@ struct BloomManagerTests {
     @Test("Ignores connection updates after sync stops")
     func ignoresConnectionAfterStop() async throws {
         let api = FakeAPI()
-        api.loginData = try Fixtures.userJSON(Fixtures.user())
+        api.loginUser = Fixtures.user()
         let manager = BloomManager(backend: api)
         _ = await manager.loginUser(recoveryKey: "key")
         #expect(manager.isConnected)

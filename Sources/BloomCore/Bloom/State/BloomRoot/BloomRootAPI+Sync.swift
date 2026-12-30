@@ -167,10 +167,10 @@ extension BloomRootAPI {
         client.registerMessagesDeletedListener(deleted)
     }
 
-    private func deliverChats(_ data: Data, generation: Int) {
+    private func deliverChats(_ chats: [ChatResponse], generation: Int) {
         guard syncGeneration == generation else { return }
         hasReceivedChats = true
-        onChatsUpdate?(data)
+        onChatsUpdate?(chats)
     }
 
     private func refreshChats(generation: Int) {
@@ -179,12 +179,12 @@ extension BloomRootAPI {
             guard let self else { return }
 
             do {
-                let data = try await client.getChatsData()
+                let chats = try await client.getChats()
                 guard !Task.isCancelled else { return }
-                deliverChats(data, generation: generation)
+                deliverChats(chats, generation: generation)
             } catch {
                 guard !Task.isCancelled, Self.isNotFound(error) else { return }
-                deliverChats(Data("[]".utf8), generation: generation)
+                deliverChats([], generation: generation)
             }
         }
     }

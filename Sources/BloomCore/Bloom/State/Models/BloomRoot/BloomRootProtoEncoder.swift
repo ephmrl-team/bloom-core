@@ -1,6 +1,22 @@
 import Foundation
 
 nonisolated enum BloomRootProtoEncoder {
+    static func user(_ user: User) -> Data {
+        var writer = BloomRootProtoWriter()
+        writer.writeString(1, user.id)
+        writer.writeString(2, user.username)
+        writer.writeOptionalString(3, user.displayName)
+        writer.writeOptionalString(4, user.description)
+        writer.writeOptionalString(5, user.avatar)
+        writer.writeOptionalString(6, user.avatarThumbhash)
+        writer.writeString(7, user.mlKem768PublicKey)
+        writer.writeString(8, user.x448PublicKey)
+        writer.writeString(9, user.ed448PublicKey)
+        writer.writeTimestamp(10, user.date)
+        writer.writeBool(11, user.isBlocked)
+        return writer.finish()
+    }
+
     static func mediaUploadInput(_ input: MediaUploadInput) -> Data {
         var writer = BloomRootProtoWriter()
         writer.writeString(1, input.path)

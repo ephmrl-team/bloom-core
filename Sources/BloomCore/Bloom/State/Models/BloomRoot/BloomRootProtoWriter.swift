@@ -27,6 +27,28 @@ nonisolated struct BloomRootProtoWriter {
         writeVarint(UInt64(bitPattern: value))
     }
 
+    mutating func writeBool(_ number: Int, _ value: Bool) {
+        guard value else { return }
+        writeTag(number, wireType: 0)
+        writeVarint(1)
+    }
+
+    mutating func writeOptionalString(_ number: Int, _ value: String?) {
+        guard let value else { return }
+        writeTag(number, wireType: 2)
+        writeLengthPrefixed(Array(value.utf8))
+    }
+
+    mutating func writeTimestamp(_ number: Int, _ date: Date) {
+        let interval = date.timeIntervalSince1970
+        let seconds = Int64(interval.rounded(.down))
+        let nanos = Int32(((interval - Double(seconds)) * 1_000_000_000).rounded())
+        var inner = BloomRootProtoWriter()
+        inner.writeInt64(1, seconds)
+        inner.writeInt64(2, Int64(nanos))
+        writeMessage(number, inner.finishBytes())
+    }
+
     mutating func writePackedInt64(_ number: Int, _ values: [Int64]) {
         guard !values.isEmpty else { return }
         var inner = BloomRootProtoWriter()

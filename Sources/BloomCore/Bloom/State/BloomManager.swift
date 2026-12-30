@@ -164,15 +164,10 @@ public final class BloomManager {
 
     /// A missing or expired session is a normal state: the app opens on the welcome screen.
     private func restoreSession() async {
-        guard let data = try? await backend.restoreSession() else { return }
+        guard let user = try? await backend.restoreSession() else { return }
 
-        do {
-            let user = try await BloomRootJSON.decode(User.self, from: data)
-            hasRestoredSession = true
-            setupSession(user: user)
-        } catch {
-            Logger.bloom.error("restored session decode failed: \(error, privacy: .private)")
-        }
+        hasRestoredSession = true
+        setupSession(user: user)
     }
 
     public func setupSession(user: User) {
@@ -188,8 +183,8 @@ public final class BloomManager {
         clearTyping()
         clearRecording()
         isSyncingChats = true
-        backend.onChatsUpdate = { [weak self] data in
-            self?.parseAndSetChats(data)
+        backend.onChatsUpdate = { [weak self] chats in
+            self?.applyChats(chats)
         }
         backend.startSync()
         isConnected = backend.isConnected
@@ -213,26 +208,10 @@ public final class BloomManager {
         }
     }
 
-    private func parseAndSetChats(_ data: Data) {
-        applyChats(data)
-    }
-
-    private func applyChats(_ data: Data) {
+    private func applyChats(_ chats: [ChatResponse]) {
         chatsDecodeGeneration &+= 1
-        let generation = chatsDecodeGeneration
-        Task { [weak self] in
-            do {
-                let chats = try await BloomRootJSON.decode([ChatResponse].self, from: data)
-                guard let self, chatsDecodeGeneration == generation else { return }
-                conversations = ChatOrdering.sorted(chats)
-                hasChatListError = false
-                hasLoadedChats = true
-            } catch {
-                guard let self, chatsDecodeGeneration == generation else { return }
-                hasChatListError = true
-                hasLoadedChats = true
-                Logger.bloom.error("chat list decode failed: \(error, privacy: .private)")
-            }
-        }
+        conversations = ChatOrdering.sorted(chats)
+        hasChatListError = false
+        hasLoadedChats = true
     }
 }

@@ -27,23 +27,13 @@ public extension BloomManager {
 
     func registerUser() async -> (user: User?, mnemonic: String?) {
         await waitForStartup()
-        let result: (recoveryPhrase: String?, userJSON: Data)
         do {
-            result = try await backend.register()
+            let result = try await backend.register()
+            setupSession(user: result.user)
+            return (result.user, result.recoveryPhrase)
         } catch {
             Logger.bloom.error("register failed: \(error, privacy: .private)")
             return (nil, nil)
-        }
-
-        do {
-            let user = try await BloomRootJSON.decode(User.self, from: result.userJSON)
-            setupSession(user: user)
-            return (user, result.recoveryPhrase)
-        } catch {
-            // The account exists now and the phrase is the only way back into it:
-            // hand it over even though the session could not be set up.
-            Logger.bloom.error("registered user decode failed: \(error, privacy: .private)")
-            return (nil, result.recoveryPhrase)
         }
     }
 
@@ -52,8 +42,7 @@ public extension BloomManager {
         guard let key = recoveryKey ?? backend.savedRecoveryKey() else { return nil }
 
         do {
-            let data = try await backend.login(recoveryKey: key)
-            let user = try await BloomRootJSON.decode(User.self, from: data)
+            let user = try await backend.login(recoveryKey: key)
             setupSession(user: user)
             return user
         } catch {
