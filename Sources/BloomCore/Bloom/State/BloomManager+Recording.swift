@@ -1,6 +1,9 @@
 import Foundation
 import OSLog
 
+private let recordingExpiryDelay: Duration = .seconds(8)
+private let recordingStopGraceDelay: Duration = .seconds(3)
+
 @MainActor
 public extension BloomManager {
     func isRecording(chatID: Int) -> Bool {
@@ -10,15 +13,26 @@ public extension BloomManager {
     func handleRecordingUpdate(_ event: RecordingUpdateEvent) {
         guard event.chatId > 0 else { return }
 
-        clearRecording(chatID: event.chatId)
-        guard event.isRecording else { return }
+        guard event.isRecording else {
+            // The stop event lands before the uploaded voice message; keep the indicator
+            // alive for a moment so the bubble can morph straight into that message.
+            guard recordingChatIDs.contains(event.chatId) else { return }
+            scheduleRecordingExpiry(chatID: event.chatId, delay: recordingStopGraceDelay)
+            return
+        }
 
+        clearRecording(chatID: event.chatId)
         recordingChatIDs.insert(event.chatId)
-        recordingExpiryTasks[event.chatId] = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(8))
+        scheduleRecordingExpiry(chatID: event.chatId, delay: recordingExpiryDelay)
+    }
+
+    private func scheduleRecordingExpiry(chatID: Int, delay: Duration) {
+        recordingExpiryTasks[chatID]?.cancel()
+        recordingExpiryTasks[chatID] = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
-            self.recordingChatIDs.remove(event.chatId)
-            self.recordingExpiryTasks[event.chatId] = nil
+            self.recordingChatIDs.remove(chatID)
+            self.recordingExpiryTasks[chatID] = nil
         }
     }
 

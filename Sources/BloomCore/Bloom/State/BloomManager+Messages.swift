@@ -56,6 +56,7 @@ public extension BloomManager {
 
         if message.authorId != currentUser?.id {
             clearTyping(chatID: chatID)
+            clearRecording(chatID: chatID)
         }
 
         if let index = conversations.firstIndex(where: { $0.id == chatID }) {
