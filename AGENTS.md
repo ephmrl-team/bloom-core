@@ -11,8 +11,8 @@ Rules for agents working here — hard rules unless marked "prefer". Deeper note
 - Swift Package `BloomCore`, single library product `BloomCore`, platforms `.iOS(.v26)` and `.macOS(.v15)`.
 - No `import UIKit`, no `import AppKit`, no SwiftUI views. Core logic stays platform-independent;
   host apps localize with their own `Localizable.xcstrings` via `String(localized:)`.
-- The `BloomRoot` binary target is built from `bloom-root` master into local `Binaries/` (ignored) and is an
-  implementation detail. Clients import only `BloomCore`; validate its payloads and log decode failures.
+- The `BloomRoot` binary target is fetched from the public `bloom-root` release asset (`Binaries/` is ignored)
+  and is an implementation detail. Clients import only `BloomCore`; validate its payloads and log decode failures.
 - Swift 5 language mode with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and strict concurrency complete
   (set in `Package.swift`): everything is main-actor unless marked otherwise. Move parsing, crypto, audio
   and I/O off it with `nonisolated`, an `actor` or `@concurrent`.

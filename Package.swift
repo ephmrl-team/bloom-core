@@ -21,7 +21,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "BloomRoot",
-            path: "Binaries/BloomRoot.xcframework"
+            url: "https://github.com/ephmrl-team/bloom-root/releases/download/v1.3.0-beta/BloomRoot.xcframework.zip",
+            checksum: "c43ecdd3a8917fb65a33a9f368da485c8eec7c5a838527263adcacdbd347e97a"
         ),
         .target(
             name: "BloomCore",
